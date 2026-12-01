@@ -34,35 +34,41 @@ describe('fetchFromApi', () => {
     expect(init?.redirect).toBe('manual');
   });
 
-  it('retries an implicit GET once after a timeout and succeeds on the second attempt', async () => {
-    fetchMock
-      .mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'))
-      .mockResolvedValueOnce(Response.json({ ok: true }));
-
-    const response = await fetchFromApi(url, {}, { retryDelayMs: 0 });
-
-    expect(response.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it('retries an explicit GET once after a network failure and succeeds on recovery', async () => {
-    fetchMock
-      .mockRejectedValueOnce(new TypeError('fetch failed'))
-      .mockResolvedValueOnce(Response.json({ ok: true }));
-
-    const response = await fetchFromApi(url, { method: 'GET' }, { retryDelayMs: 0 });
-
-    expect(response.status).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it('maps repeated timeouts on GET to 504 API_TIMEOUT after exhausting the single retry', async () => {
-    fetchMock.mockRejectedValue(new DOMException('timed out', 'TimeoutError'));
+  it('does not retry an implicit or explicit GET after a timeout and maps to 504 API_TIMEOUT', async () => {
+    fetchMock.mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'));
 
     await expect(fetchFromApi(url, {}, { retryDelayMs: 0 })).rejects.toMatchObject({
       status: 504,
       code: 'API_TIMEOUT',
     });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    fetchMock.mockReset();
+    fetchMock.mockRejectedValueOnce(new DOMException('timed out', 'TimeoutError'));
+
+    await expect(fetchFromApi(url, { method: 'GET' }, { retryDelayMs: 0 })).rejects.toMatchObject({
+      status: 504,
+      code: 'API_TIMEOUT',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries an implicit or explicit GET once after a network failure and succeeds on recovery', async () => {
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+
+    const implicit = await fetchFromApi(url, {}, { retryDelayMs: 0 });
+    expect(implicit.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    fetchMock.mockReset();
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+
+    const explicit = await fetchFromApi(url, { method: 'GET' }, { retryDelayMs: 0 });
+    expect(explicit.status).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 

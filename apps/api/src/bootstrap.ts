@@ -16,12 +16,14 @@ export async function bootstrap(env: Env, startedAt = performance.now()): Promis
 
   try {
     await app.listen(env.PORT);
+    const now = performance.now();
     logger.log(
       {
         event: 'api.started',
         port: env.PORT,
-        startupMs: Math.round(performance.now() - startedAt),
-        nestStartupMs: Math.round(performance.now() - nestStartedAt),
+        processUptimeMs: Math.round(now),
+        startupMs: Math.round(now - startedAt),
+        nestStartupMs: Math.round(now - nestStartedAt),
       },
       'Bootstrap',
     );

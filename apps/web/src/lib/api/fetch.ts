@@ -36,7 +36,8 @@ function waitForRetry(delayMs: number, signal?: AbortSignal | null): Promise<boo
 
 /**
  * Fetches Nest with no persistent cache, no JWT-carrying redirects, and a single
- * bounded retry on transient transport failures for idempotent GET requests.
+ * bounded retry on transient connection failures (never timeouts) for
+ * idempotent GET requests.
  */
 export async function fetchFromApi(
   url: URL,
@@ -68,13 +69,18 @@ export async function fetchFromApi(
     } catch (error) {
       if (error instanceof ApiError) throw error;
 
-      if (attempt < maxRetries && !options.signal?.aborted) {
-        if (await waitForRetry(retryDelayMs, options.signal)) continue;
+      const isTimeout = error instanceof Error && error.name === 'TimeoutError';
+      if (isTimeout) {
+        if (!options.signal?.aborted) {
+          throw new ApiError(504, 'API_TIMEOUT', { cause: error });
+        }
+        throw new ApiError(502, 'API_UNAVAILABLE', { cause: error });
       }
 
-      if (!options.signal?.aborted && error instanceof Error && error.name === 'TimeoutError') {
-        throw new ApiError(504, 'API_TIMEOUT', { cause: error });
+      if (attempt < maxRetries && (await waitForRetry(retryDelayMs, options.signal))) {
+        continue;
       }
+
       throw new ApiError(502, 'API_UNAVAILABLE', { cause: error });
     }
   }
