@@ -57,7 +57,7 @@ Password recovery emails arrive in Mailpit (<http://127.0.0.1:54324>). Local Sup
 
 Playwright compares the public home, `/admin/login` and the design system showcase (`/admin/ui`) with reference images in `e2e/__screenshots__/`, at 1280 px and 390 px, in light and dark (the showcase already shows both modes, so it runs in light only). They run against `next dev`, because the showcase only exists in development, with a synthetic API that serves one fictitious agency on `alpha.localhost` (`e2e/synthetic-api.mjs`).
 
-Fonts render differently on Windows, macOS and Linux, so the references always come from the official Playwright image, `mcr.microsoft.com/playwright:v1.65.0-noble`. CI runs the same image. Locally, with Docker running:
+Fonts render differently on Windows, macOS and Linux, so the references always come from the official Playwright image, `mcr.microsoft.com/playwright:v1.65.1-noble`. CI runs the same image. Locally, with Docker running:
 
 | Script                                            | What it does                                                                                     |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
