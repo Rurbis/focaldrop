@@ -6,16 +6,27 @@ import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module.js';
 import type { Env } from './config/env.js';
 
-export async function bootstrap(env: Env): Promise<void> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    logger: new ConsoleLogger({ json: true, colors: false, compact: true }),
-  });
+export async function bootstrap(env: Env, startedAt = performance.now()): Promise<void> {
+  const nestStartedAt = performance.now();
+  const logger = new ConsoleLogger({ json: true, colors: false, compact: true });
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger });
 
   configureApp(app);
   app.enableShutdownHooks();
 
   try {
     await app.listen(env.PORT);
+    const now = performance.now();
+    logger.log(
+      {
+        event: 'api.started',
+        port: env.PORT,
+        processUptimeMs: Math.round(now),
+        startupMs: Math.round(now - startedAt),
+        nestStartupMs: Math.round(now - nestStartedAt),
+      },
+      'Bootstrap',
+    );
   } catch (error) {
     await app.close();
     throw error;
