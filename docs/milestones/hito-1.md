@@ -98,7 +98,7 @@ Lo que no dice cada fila lo dicen las decisiones citadas. Todas las capacidades 
 ### `previews` · Vistas previas (S-1, D52, D144)
 
 - **Spike S-1 junto con S-5**, con los umbrales de la Parte A medidos con los JPG reales de 24 MP: al menos 95 % de las muestras con vista previa, menos de 2 s por foto y sin errores de memoria con 300 archivos seguidos.
-- Miniatura de 400 px y vista de 2048 px en WebP, sin metadatos, generadas en el navegador del admin.
+- Miniatura de 800 px y vista de 2048 px en el lado largo, en WebP, sin metadatos, generadas en el navegador del admin. La miniatura es de 800 px y no de 400 (precisa D52): en un celular de pantalla 3x, una fila de 140 px necesita unos 420 px.
 - MP4: un cuadro si el navegador lo decodifica; si no, un ícono. Los videos solo se descargan (D144).
 - "Regenerar vistas previas" descarga el original desde R2 al navegador del admin.
 - **Hecho cuando:** la galería de prueba tiene todas sus vistas previas, y el WebP no lleva EXIF (verificado).
@@ -345,7 +345,7 @@ Cada issue copia sus criterios de aquí. Todas cumplen además la §5 y la §6.
   - reanudar tras volver a elegir los archivos no sube de nuevo lo terminado;
   - pasa el umbral de S-5 en staging, con más de 300 archivos.
 - **H1-13:**
-  - miniaturas de 400 px y vistas de 2048 px en WebP, sin EXIF (verificado), con lo que dejó S-1;
+  - miniaturas de 800 px y vistas de 2048 px en WebP, sin EXIF (verificado), con lo que dejó S-1;
   - MP4 con un cuadro o un ícono;
   - "Regenerar vistas previas" funciona.
 - **H1-14:**
