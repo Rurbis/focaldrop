@@ -238,7 +238,7 @@ Las obligatorias de `CLAUDE.md` y de la Parte C §3.7, en su capacidad:
 
 ## 9. Supuestos
 
-- 15 h a la semana entre los dos (S7). Las horas del plan se corrigen en la retro.
+- 15 h a la semana entre los dos (S7). Las horas del plan se corrigen después de los spikes (§10.4).
 - **Privacidad:** la agencia es la responsable de los datos de sus clientes, y la plataforma los trata por encargo. En el hito 1 basta el aviso que la agencia ya da a sus clientes; le pedimos que mencione que usa una plataforma para entregar las galerías. No es una opinión legal: la revisión legal del aviso sigue pendiente (bitácora §6).
 - La galería usa un tema por defecto con el nombre de la agencia hasta el hito 2.
 - Las fotos y el video de muestra de la agencia (D130) bastan para S-1, S-5 y el prototipo. Quedan fuera del repo.
@@ -402,13 +402,12 @@ Cada issue copia sus criterios de aquí. Todas cumplen además la §5 y la §6.
 - **H1-29:** deslizar, pellizcar y cerrar en el visor, con `prefers-reduced-motion` respetado y sus capturas.
 - **H1-30:**
   - los criterios de éxito de 1a y 1b, verificados en producción;
-  - la retro con horas estimadas contra reales;
   - el tag y el tablero del hito 2.
 
 ### 10.4 Puntos de revisión
 
 1. **Después de los spikes** (H1-04, H1-05 y H1-06): D-nuevas con lo medido, ajuste de horas y, si hace falta, cambio de plan antes de construir la subida y el ZIP.
-2. **Cierre de 1a:** la primera galería real en producción, el job `visual` requerido y una retro corta.
+2. **Cierre de 1a:** la primera galería real en producción y el job `visual` requerido.
 3. **Cierre de 1b:** es el cierre del hito (H1-30).
 
 ### 10.5 Riesgos

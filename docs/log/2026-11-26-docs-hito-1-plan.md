@@ -12,6 +12,7 @@ Las primeras seis vienen de la entrevista del 2026-11-26 y están en [`milestone
 - **D-nueva · La vista del cliente implementa el prototipo B2 aprobado por la agencia** (precisa D134). El prototipo se hace en paralelo a los spikes, y la galería de 1a no sale sin él. El visor con gestos se pule en 1b. **Por qué:** la galería es lo que ve el cliente de la agencia, y no se entrega con una vista provisional.
 - **D-nueva · Dominio temporal `<slug>.focaldrop.com`** (precisa D7 y S5). Un subdominio por agencia (`platform_subdomain`), con una ruta comodín de Workers y un DNS comodín con proxy, hasta que la agencia tenga su dominio. El ZIP va en un host fijo de la plataforma, porque el certificado gratuito solo cubre un nivel de subdominio. **Por qué:** el link que recibe el cliente se ve profesional, y el DNS ya está en Cloudflare.
 - **D-nueva · Miniatura de 800 px** (precisa D52). La miniatura de las vistas previas pasa de 400 a 800 px en el lado largo; la vista sigue en 2048 px. **Por qué:** en el prototipo de la galería (B2), con fotos reales, la de 400 px se ve borrosa en celulares de pantalla densa: a 3x, una fila de 140 px necesita unos 420 px. Con las fotos de muestra, la miniatura de 800 px pesa unos 27 KB en WebP (la de 400, unos 8 KB), así que una galería de 1,000 fotos suma unos 27 MB en R2.
+- **D-nueva · Sin retro al cerrar cada hito** (precisa D108). Un hito se cierra con el entregable en staging, la demo, el tag con su Release y el tablero del siguiente. Las horas reales se siguen anotando en cada issue. Se ajustan la Fase 2 §7.4, §8.2 y §9, la Parte C §2.2 y su riesgo R1, y una línea de la ADR-0012, sin cambiar su decisión. **Por qué:** no hace falta: la llamada semanal (Fase 2 §8.2) ya revisa el tablero y los bloqueos, y las horas reales corrigen las estimaciones en la semana 1 de cada hito (D109). Aplica desde el cierre del hito 0 (#27).
 - **D-nueva · Respaldo nocturno desde el hito 1** (precisa D4). El workflow de D4 entra con la producción ligera; el simulacro de restauración sigue en el hito 3. **Por qué:** la BD de producción tiene datos reales desde el final de 1a, y Supabase Free no restaura a un punto en el tiempo.
 
 ## Historial
@@ -36,6 +37,7 @@ Las primeras seis vienen de la entrevista del 2026-11-26 y están en [`milestone
   Quedan 30 features y unas 167 h.
 
 - 2026-12-02: **Miniatura de 800 px.** Lo propuso el prototipo de la galería y Fabian estuvo de acuerdo en su aprobación. Cambian `previews` y el "hecho cuando" de H1-13; las horas no cambian.
+- 2026-12-02: **Sin retro al cerrar cada hito.** Lo decidió Rubén y Fabian lo revisa en este PR. En este plan cambian los supuestos (§9), el "hecho cuando" de H1-30 y el cierre de 1a (§10.4); las horas no cambian.
 
 ## Tiempo
 

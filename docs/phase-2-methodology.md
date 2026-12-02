@@ -284,7 +284,7 @@ Es el checklist de la plantilla de PR. El autor lo marca; el revisor lo verifica
 
 ### 7.4 Definición de "terminado" para un hito
 
-El entregable de la Parte C §2 funciona en staging, la demo a la agencia ocurrió, la retro se hizo y quedó registrada en la bitácora, el tag `v0.<hito>.0` existe con su Release, y el tablero del siguiente hito está armado.
+El entregable de la Parte C §2 funciona en staging, la demo a la agencia ocurrió, el tag `v0.<hito>.0` existe con su Release, y el tablero del siguiente hito está armado.
 
 ---
 
@@ -315,11 +315,11 @@ El entregable de la Parte C §2 funciona en staging, la demo a la agencia ocurri
 | Al tomar o terminar una feature | Mensaje corto al otro. El tablero es la fuente de verdad de quién tiene qué. | — |
 | Diario, asíncrono | Comentarios en issues y PRs. Si algo bloquea más de un día, se escribe en la issue, no se espera a la reunión. | — |
 | Primera vez que uno toca un área que no conoce | Sesión en pareja con quien la hizo | 1 h |
-| Cierre de hito | Demo a la agencia + retro de 20 min (qué seguir, qué cambiar, estimaciones vs. real) + ajuste del siguiente hito | 1 h |
+| Cierre de hito | Demo a la agencia + ajuste del siguiente hito | 40 min |
 
 **Con la agencia:** un solo canal (WhatsApp) y un solo responsable de la comunicación (Supuesto S8: el dueño del repo). Los pendientes de la bitácora §6 llevan fecha pedida. Las peticiones de diseño entran como issues `design-feedback` (D24), nunca como mensajes sueltos.
 
-**Registro del tiempo.** Cada issue lleva su estimación en horas en la descripción y el tiempo real en un comentario al cerrar. No es control: es el dato para que las retros corrijan las estimaciones de los siguientes hitos.
+**Registro del tiempo.** Cada issue lleva su estimación en horas en la descripción y el tiempo real en un comentario al cerrar. No es control: es el dato con que se corrigen las estimaciones del siguiente hito en su semana 1 (D109).
 
 ---
 
@@ -377,7 +377,7 @@ Issues en el orden sugerido. **C** = compañero · **R** = dueño del repo. Hora
 | 24 | ADRs 0001, 0003, 0004 y 0013 | C | 2 |
 | 25 | ADRs 0002, 0010 y 0012 | R | 2 |
 | 26 | `CLAUDE.md` a partir de la Parte C §8, con los comandos reales | C | 1 |
-| 27 | Demo del hito 0 a la agencia (login y panel vacío en staging), retro, tag `v0.0.1`, tablero del hito 1 | Ambos | 1 |
+| 27 | Demo del hito 0 a la agencia (login y panel vacío en staging), tag `v0.0.1`, tablero del hito 1 | Ambos | 1 |
 
 **Suma:** R ≈ 42 h · C ≈ 35 h · **total ≈ 77 h** → 5 semanas a 15 h/semana. La Parte C estimaba 50–60 h para el hito 0; al bajar a issues la cifra sube, como suele pasar, y la Parte C se ajusta a **65–80 h, 4–5 semanas** (D109). El resto de los hitos se bajará a issues en su semana 1 y se corregirá igual.
 
@@ -397,7 +397,7 @@ Lo que faltaba del hito 0 se reagrupa en features verticales. Lo que ya estaba e
 | F6 | Cerrar la S-4 | #21 + ADR-0010 de #25 | CPU por petición en staging, `proxy.ts`, `revalidateTag` y la ADR del host. | Para tomar después de F3 |
 | — | Documentación | #24, #26 | ADRs 0001, 0003, 0004 y 0013, y `CLAUDE.md`. | Para tomar |
 | — | Pantallas del panel con la marca | #53 (A3) | Login, recuperación y panel con el sistema de diseño. | Para tomar cuando entren #49 y #56 |
-| — | Cierre del hito | #27 | Demo, retro, tag `v0.0.1` y tablero del hito 1, ya en features. | Ambos |
+| — | Cierre del hito | #27 | Demo, tag `v0.0.1` y tablero del hito 1, ya en features. | Ambos |
 
 **Cambios en el tablero** (Rubén, al aprobarse):
 - Se copian los criterios de #19 a #13 y los de #20 a #12, y se cierran #19 y #20 como "integradas en".
