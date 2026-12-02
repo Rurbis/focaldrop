@@ -20,7 +20,7 @@ Las Partes A y B diseñaron el producto completo: 26 tablas, ZIP virtual, ciclo 
 
 - **MoSCoW por área** (Parte C §3): solo se construye lo Must del hito en curso. Todo lo nuevo entra como Should al backlog, nunca al hito en curso (D92).
 - Cada hito es un milestone de GitHub (D111). Las tablas nacen en la migración del hito que las usa (D89).
-- Semana 1 de cada hito: spikes y backlog en issues, con la estimación corregida (D109). Última semana: pruebas de punta a punta, demo, retro y ajuste del siguiente hito.
+- Semana 1 de cada hito: spikes y backlog en issues, con la estimación corregida (D109). Última semana: pruebas de punta a punta, demo y ajuste del siguiente hito (la retro se quitó el 2026-12-02).
 
 Detalle: [Parte C §2 y §3](../phase-1c-scope-and-closing.md).
 

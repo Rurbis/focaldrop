@@ -62,7 +62,7 @@ Las columnas marcadas "PREPARADO" en el ERD (`playback_key`, `whatsapp_opt_in_at
 
 - **Semana 1 del hito:** spikes del hito y backlog en issues de GitHub (una épica por módulo de Nest, Parte A §2.4).
 - **Cada semana:** una sesión corta de sincronización de los dos; cada quien toma issues de módulos distintos para no pisarse.
-- **Última semana:** pruebas de punta a punta, demo a la agencia, retro de 20 minutos y ajuste del siguiente hito con lo aprendido.
+- **Última semana:** pruebas de punta a punta, demo a la agencia y ajuste del siguiente hito con lo aprendido.
 
 ---
 
@@ -210,7 +210,7 @@ Probabilidad e impacto: alta / media / baja.
 
 | # | Riesgo | Prob. | Impacto | Mitigación |
 |---|---|---|---|---|
-| R1 | **El alcance crece** ("una cosita más") | Alta | Alto | MoSCoW escrito y aprobado (D92). Todo lo nuevo entra como Should al backlog, no al hito en curso. La retro de cada hito revisa si algo debe subir de prioridad. |
+| R1 | **El alcance crece** ("una cosita más") | Alta | Alto | MoSCoW escrito y aprobado (D92). Todo lo nuevo entra como Should al backlog, no al hito en curso. Al ajustar el siguiente hito se revisa si algo debe subir de prioridad. |
 | R2 | **Abandono por falta de resultados visibles** | Media | Alto | Hitos usables y demo a la agencia al cierre de cada uno. El hito 1 ya entrega valor real. |
 | R3 | **ZIP corrupto en algún descompresor** | Media | Alto | Etapa 1 simple (D84); tests con `unzip -t`, 7-Zip, Windows, macOS, iOS y Android; fallback a descarga individual. |
 | R4 | **OpenNext no cabe en Workers Free** | Media | Medio | S-4 en el hito 0; Vercel Hobby y Pro como respaldo; código portable (P5). |
