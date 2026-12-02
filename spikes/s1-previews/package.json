@@ -1,0 +1,9 @@
+{
+  "name": "spike-s1-previews",
+  "private": true,
+  "description": "Spike S-1 (H1-05): previews generated in the browser. This branch never merges.",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "1.65.0"
+  }
+}

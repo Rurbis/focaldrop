@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spike S-1</title>
+    <style>
+      body {
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        margin: 24px;
+        max-width: 900px;
+      }
+      button {
+        font: inherit;
+        padding: 6px 12px;
+        margin-right: 8px;
+      }
+      pre {
+        background: #f4f1eb;
+        padding: 12px;
+        white-space: pre-wrap;
+      }
+      img {
+        max-width: 200px;
+        margin: 4px;
+        vertical-align: top;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Spike S-1: vistas previas en el navegador</h1>
+    <p>Las 8 fotos de muestra, repetidas hasta 300, en un Web Worker. Nada sale de esta máquina.</p>
+    <button id="full">300 fotos · decodificar completa</button>
+    <button id="resize">300 fotos · redimensionar al decodificar</button>
+    <button id="video">Cuadro del MP4</button>
+    <pre id="out">Listo.</pre>
+    <div id="previews"></div>
+    <script type="module">
+      const out = document.getElementById('out');
+      const log = (line) => (out.textContent += `\n${line}`);
+      const { photos } = await (await fetch('/samples')).json();
+      const blobs = await Promise.all(
+        photos.map(async (n) => (await fetch(`/photo/${encodeURIComponent(n)}`)).blob()),
+      );
+      const worker = new Worker('/worker.js');
+      let nextId = 0;
+      const pending = new Map();
+      worker.onmessage = ({ data }) => {
+        pending.get(data.id)(data);
+        pending.delete(data.id);
+      };
+      const run = (blob, variant, checkExif) =>
+        new Promise((resolve) => {
+          const id = nextId++;
+          pending.set(id, resolve);
+          worker.postMessage({ id, blob, variant, checkExif });
+        });
+
+      function percentile(values, p) {
+        const sorted = [...values].sort((a, b) => a - b);
+        return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))];
+      }
+
+      async function series(variant, count = 300) {
+        out.textContent = `Variante "${variant}", ${count} fotos…`;
+        const times = [];
+        const errors = [];
+        let exif = false;
+        const samples = [];
+        const t0 = performance.now();
+        for (let i = 0; i < count; i++) {
+          const r = await run(blobs[i % blobs.length], variant, i < blobs.length);
+          if (!r.ok) {
+            errors.push(r.error);
+            continue;
+          }
+          times.push(r.ms);
+          if (r.exif) exif = true;
+          if (i < blobs.length) samples.push(r);
+        }
+        const total = (performance.now() - t0) / 1000;
+        const summary = {
+          variant,
+          count,
+          ok: times.length,
+          errors: errors.length,
+          firstError: errors[0] ?? null,
+          totalSeconds: +total.toFixed(1),
+          msPerPhoto: {
+            p50: +percentile(times, 50).toFixed(0),
+            p95: +percentile(times, 95).toFixed(0),
+            max: +Math.max(...times).toFixed(0),
+          },
+          exifInOutput: exif,
+          perSample: samples.map(
+            (s) =>
+              `${s.source} → ${s.large.w}x${s.large.h} ${(s.large.bytes / 1024).toFixed(0)} KB ${s.large.type} · ${s.thumb.w}x${s.thumb.h} ${(s.thumb.bytes / 1024).toFixed(0)} KB · ${s.ms.toFixed(0)} ms (decode ${s.decodeMs.toFixed(0)})`,
+          ),
+        };
+        log(JSON.stringify(summary, null, 2));
+        window.__results = { ...(window.__results ?? {}), [variant]: summary };
+        return summary;
+      }
+
+      async function videoFrame() {
+        out.textContent = 'Cuadro del MP4…';
+        const video = document.createElement('video');
+        video.muted = true;
+        video.preload = 'auto';
+        video.src = '/video';
+        const result = await new Promise((resolve) => {
+          const t0 = performance.now();
+          video.onerror = () =>
+            resolve({ ok: false, error: video.error?.message || `code ${video.error?.code}` });
+          video.onloadedmetadata = () => {
+            video.currentTime = Math.min(1, video.duration / 2);
+          };
+          video.onseeked = async () => {
+            const w = Math.min(2048, video.videoWidth);
+            const h = Math.round((w / video.videoWidth) * video.videoHeight);
+            const canvas = new OffscreenCanvas(w, h);
+            canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+            const blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.82 });
+            const url = URL.createObjectURL(blob);
+            document.getElementById('previews').innerHTML =
+              `<img src="${url}" alt="Cuadro del video">`;
+            resolve({
+              ok: true,
+              ms: +(performance.now() - t0).toFixed(0),
+              video: `${video.videoWidth}x${video.videoHeight}`,
+              duration: +video.duration.toFixed(1),
+              frame: `${w}x${h}`,
+              bytes: blob.size,
+              type: blob.type,
+            });
+          };
+        });
+        log(JSON.stringify(result, null, 2));
+        window.__results = { ...(window.__results ?? {}), video: result };
+        return result;
+      }
+
+      document.getElementById('full').onclick = () => series('full');
+      document.getElementById('resize').onclick = () => series('resize');
+      document.getElementById('video').onclick = () => videoFrame();
+      window.__spike = { series, videoFrame, ready: true };
+    </script>
+  </body>
+</html>
