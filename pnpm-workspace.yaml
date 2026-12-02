@@ -20,7 +20,9 @@ minimumReleaseAge: 20160
 # that date the check asks to delete the entry:
 #   - next@16.4.6 # GHSA-xxxx-xxxx-xxxx · 14 days on 2026-12-01
 # https://pnpm.io/10.x/settings#minimumreleaseageexclude
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.0 # GHSA-ghv9-86vm-4v8m · 14 days on 2026-12-12
+  - terser@5.51.3 # GHSA-6jpm-p5cq-9q44 · 14 days on 2026-12-04
 
 # sharp (Next's optional native image optimizer) cannot run in a Worker, and
 # OpenNext's bundler follows pnpm's links straight to it (S-4, D129). Images
@@ -35,32 +37,25 @@ hoistPattern:
   - '!@img/*'
 
 overrides:
-  # wrangler's local runtime (miniflare) pins sharp 0.35.4, whose bundled
-  # librsvg has GHSA-wq5f-xc86-pv6w. It only runs on developer machines, never
-  # in the Worker. Remove once wrangler ships 0.35.5 or newer.
-  'miniflare>sharp': 0.35.5
-  # glob has GHSA-3g3m-2fjr-6pw4 and minimatch GHSA-g3hv-75wg-m249, and only
-  # their new majors have the fix. OpenNext, ESLint, the Nest CLI and Sentry's
-  # bundler plugins still ask for the old ones. All of them are build tools:
-  # their patterns come from this repo and none passes an AbortSignal. Remove
-  # each once those packages accept glob 14.0.2 and minimatch 11.0.1 or newer.
-  'glob@>=9.0.0 <14.0.2': 14.0.3
-  'minimatch@>=7.0.0 <11.0.1': 11.0.4
-  # minimatch 11 asks for ^1.0.3 of this package, created on 2026-10-26; 1.1.0
-  # came out on 2026-11-05. Keep 1.0.3 until a newer one is 14 days old (D131).
-  '@isaacs/nonrecursive-glob-match': 1.0.3
+  # glob has GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c, and minimatch
+  # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4. Only
+  # glob 14.0.6 and minimatch 11.0.8 or newer fix all of them. OpenNext, ESLint,
+  # the Nest CLI (which pins minimatch 11.0.5) and Sentry's bundler plugins still
+  # ask for older ones. All of them are build tools: their patterns come from
+  # this repo, none passes an AbortSignal and none calls minimatch.escape().
+  # Remove each once those packages accept glob 14.0.6 and minimatch 11.0.8.
+  'glob@>=9.0.0 <14.0.6': 14.0.6
+  'minimatch@>=7.0.0 <11.0.8': 11.0.9
+  # wrangler's local runtime (miniflare) pins ws 8.21.0, which has the denial
+  # of service GHSA-37g9-w4hg-h9qr. It only runs on developer machines, never
+  # in the Worker. Remove once miniflare ships ws 8.23.0 or newer.
+  'miniflare>ws': 8.23.0
+  # OpenNext's minifier pins terser 5.46.0, which has GHSA-6jpm-p5cq-9q44 (it
+  # copies sourcesContent into the output map). It only runs in the build, on
+  # code that is public anyway. Remove once @node-minify/terser ships 5.51.3.
+  '@node-minify/terser>terser': 5.51.3
   # drizzle-kit 0.31 still declares @esbuild-kit (abandoned, merged into tsx),
   # which pins esbuild 0.18 with the dev-server advisory GHSA-67mh-4wv8-2f99
   # (Dependabot #18). drizzle-kit never loads it, so it gets the esbuild that
   # drizzle-kit itself uses. Remove once drizzle-kit drops @esbuild-kit.
   '@esbuild-kit/core-utils>esbuild': 0.25.12
-  # @nestjs/platform-express pins multer 2.4.0 (still in 12.2.0, the latest),
-  # which has the denial of service GHSA-q7qp-rjg7-q26m. The API parses no
-  # multipart bodies yet, but multer ships in its image. Remove once Nest pins
-  # 2.5.0 or newer.
-  '@nestjs/platform-express>multer': 2.5.0
-  # wrangler's local runtime (miniflare) pins undici 7.29.1, which has three
-  # advisories (GHSA-xjj6-f33q-929c, GHSA-4qv8-2p9j-2685, GHSA-f72v-6w45-q472).
-  # It only runs on developer machines, never in the Worker. Remove once
-  # wrangler ships undici 7.30.1 or newer.
-  'miniflare>undici': 7.30.1
