@@ -8,7 +8,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const image = 'mcr.microsoft.com/playwright:v1.65.0-noble';
+const image = 'mcr.microsoft.com/playwright:v1.65.1-noble';
 const root = fileURLToPath(new URL('../../../', import.meta.url)).replace(/[\\/]+$/, '');
 const web = join(root, 'apps', 'web');
 const outputs = {
