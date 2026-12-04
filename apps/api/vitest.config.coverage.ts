@@ -10,7 +10,7 @@ export default mergeConfig(
       include: ['src/**/*.spec.ts', 'test/**/*.e2e-spec.ts'],
       coverage: {
         provider: 'v8',
-        include: ['src/auth/*.guard.ts'],
+        include: ['src/auth/guards/*.guard.ts'],
         thresholds: { perFile: true, statements: 90, branches: 90, functions: 90, lines: 90 },
       },
     },
