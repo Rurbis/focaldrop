@@ -1,8 +1,8 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { v7 as uuidv7 } from 'uuid';
 
-import { migrateDatabase } from '../src/db/migrate.js';
 import { clients, agencies, agencyDomains } from '../src/db/schema/index.js';
+import { migrateDatabase } from '../src/db/services/migrate.js';
 import { createTestDatabase } from './helpers/database.js';
 
 const describeWithDatabase = describe.skipIf(!process.env.TEST_DATABASE_URL && !process.env.CI);
