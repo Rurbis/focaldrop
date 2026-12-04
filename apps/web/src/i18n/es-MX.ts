@@ -16,6 +16,14 @@ export const t = {
     nav: {
       label: 'Navegación del panel',
       home: 'Inicio',
+      galleries: 'Galerías',
+      clients: 'Clientes',
+      openMenu: 'Abrir menú',
+      closeMenu: 'Cerrar menú',
+    },
+    galleries: {
+      title: 'Galerías',
+      soonBody: 'Muy pronto podrás crear borradores, subir fotos y compartir galerías desde aquí.',
     },
     home: {
       title: 'Inicio',
