@@ -8,17 +8,13 @@ import { t } from '@/i18n/es-MX';
 import { isCurrentSection, panelSections } from '../nav';
 
 /**
- * Sections as text links beside the logo; the current one is underlined in
- * the accent. On phones it shows only when there is more than one section;
- * milestone 1 adds the menu that holds them there.
+ * Sections as text links beside the logo on wider screens; the current one is
+ * underlined in the accent. Below `sm`, `MobileNavSheet` holds them in a sheet.
  */
 export function PanelNav() {
   const pathname = usePathname();
   return (
-    <nav
-      aria-label={t.admin.nav.label}
-      className={panelSections.length > 1 ? 'flex' : 'hidden sm:flex'}
-    >
+    <nav aria-label={t.admin.nav.label} className="hidden sm:flex">
       <ul className="flex gap-7">
         {panelSections.map((section) => {
           const current = isCurrentSection(pathname, section.href);

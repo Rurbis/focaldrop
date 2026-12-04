@@ -1,10 +1,13 @@
 import { t } from '@/i18n/es-MX';
 
 /**
- * Sections of the panel, the same for every panel design (A3). Only what works
- * today is listed: Galerías and Clientes join in milestone 1, never as dead links.
+ * Sections of the panel, the same for every panel design (A3).
  */
-export const panelSections = [{ href: '/admin', label: t.admin.nav.home }] as const;
+export const panelSections = [
+  { href: '/admin', label: t.admin.nav.home },
+  { href: '/admin/galleries', label: t.admin.nav.galleries },
+  { href: '/admin/clients', label: t.admin.nav.clients },
+] as const;
 
 export type PanelSection = (typeof panelSections)[number];
 
