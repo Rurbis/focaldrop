@@ -55,3 +55,12 @@ test('design system showcase', async ({ page }, testInfo) => {
   await expect(page.getByRole('heading', { name: 'Tipografía' }).first()).toBeVisible();
   await expectNoViolations(page);
 });
+
+test('panel mobile navigation sheet', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.use.viewport?.width !== 390, 'Mobile sheet is shown below sm.');
+  await page.goto('/admin/ui');
+  const index = testInfo.project.use.colorScheme === 'dark' ? 1 : 0;
+  await page.getByRole('button', { name: 'Abrir menú' }).nth(index).click();
+  await expect(page.getByRole('dialog', { name: 'Navegación del panel' })).toBeVisible();
+  await expectNoViolations(page);
+});
