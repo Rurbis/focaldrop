@@ -7,13 +7,15 @@ import { sql } from 'drizzle-orm';
 import request from 'supertest';
 
 import { AppModule } from '../src/app.module.js';
-import { AUTH_OPTIONS, readAuthOptions } from '../src/auth/auth.options.js';
+import { AUTH_OPTIONS } from '../src/auth/constants/auth.constants.js';
+import { readAuthOptions } from '../src/auth/providers/auth.options.js';
 import { configureApp } from '../src/bootstrap.js';
-import { createDatabase } from '../src/db/database.js';
-import { DatabaseService } from '../src/db/database.module.js';
-import { migrateDatabase } from '../src/db/migrate.js';
+import { createDatabase } from '../src/db/providers/database.js';
 import { agencies, agencyDomains, agencyMembers, profiles } from '../src/db/schema/index.js';
-import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';
+import { DatabaseService } from '../src/db/services/database.service.js';
+import { migrateDatabase } from '../src/db/services/migrate.js';
+import { TENANCY_OPTIONS } from '../src/tenancy/constants/tenancy.constants.js';
+import { readTenancyOptions } from '../src/tenancy/providers/tenancy.options.js';
 import { createTestDatabase } from './helpers/database.js';
 import { createSigningKey, signToken, startJwksServer, type SigningKey } from './helpers/jwks.js';
 

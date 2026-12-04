@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { migrateDatabase } from '../src/db/migrate.js';
+import { migrateDatabase } from '../src/db/services/migrate.js';
 import { createTestDatabase } from './helpers/database.js';
 
 const describeWithDatabase = describe.skipIf(!process.env.TEST_DATABASE_URL && !process.env.CI);
@@ -32,7 +32,7 @@ describeWithDatabase('provisioning CLI output', () => {
       AGENCY_NAME: '  Synthetic Secret Agency  ',
       OWNER_EMAIL: 'Synthetic-Owner@Example.INVALID',
     };
-    const result = spawnSync(process.execPath, [tsx, 'src/db/provision.cli.ts'], {
+    const result = spawnSync(process.execPath, [tsx, 'src/db/cli/provision.cli.ts'], {
       cwd: fileURLToPath(new URL('..', import.meta.url)),
       encoding: 'utf8',
       env: {
