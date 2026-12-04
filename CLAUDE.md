@@ -39,6 +39,7 @@ Plataforma multi-tenant para agencias de fotografía: sitio público por agencia
 - **Conventional Commits** con _scope_ (`feat(api): …`). Ramas cortas desde `main` (`feat/`, `fix/`, `chore/`, `docs/`, `ci/`).
 - Tablas `snake_case` en plural; enumeraciones como `text` + `CHECK`; IDs UUID v7 generados en Nest; dinero en centavos; fechas `timestamptz` en UTC (ADR-0004). JSONB solo con un esquema Zod en `packages/shared`.
 - Migraciones aditivas (_expand/contract_), generadas con `pnpm db:generate` y revisadas en el PR.
+- En NestJS (`apps/api`), mantén los servicios (`*.service.ts`) limpios: sin tipos, interfaces, constantes ni funciones auxiliares encima de `@Injectable() export class …`; sepáralos en subcarpetas por rol (`interfaces/`, `constants/`, `mappers/`, `helpers/`).
 
 ## Cómo se trabaja (D138, Fase 2 §3)
 

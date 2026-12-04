@@ -5,10 +5,11 @@ import { SentryGlobalFilter, SentryModule } from '@sentry/nestjs/setup';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import { ClientsModule } from './clients/clients.module.js';
 import { TenancyModule } from './tenancy/tenancy.module.js';
 
 @Module({
-  imports: [SentryModule.forRoot(), TenancyModule, AuthModule],
+  imports: [SentryModule.forRoot(), TenancyModule, AuthModule, ClientsModule],
   controllers: [AppController],
   providers: [{ provide: APP_FILTER, useClass: SentryGlobalFilter }, AppService],
 })

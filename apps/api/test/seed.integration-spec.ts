@@ -62,7 +62,7 @@ describeWithDatabase('idempotent local demo data', () => {
   });
 
   it('refuses to take localhost away from another agency and rolls back its database changes', async () => {
-    await fixture.client`TRUNCATE agency_members, agency_domains, profiles, agencies`;
+    await fixture.client`TRUNCATE clients, agency_members, agency_domains, profiles, agencies`;
     const [other] = await database.db
       .insert(agencies)
       .values({
@@ -89,7 +89,7 @@ describeWithDatabase('idempotent local demo data', () => {
       ownerEmail: 'owner@example.invalid',
       ownerName: 'Synthetic owner',
     } as const;
-    await fixture.client`TRUNCATE agency_members, agency_domains, profiles, agencies`;
+    await fixture.client`TRUNCATE clients, agency_members, agency_domains, profiles, agencies`;
     await seedDemo(database.db, auth);
     const first = await provisionAgency(database.db, auth, spec);
     await expect(provisionAgency(database.db, auth, spec)).resolves.toEqual(first);
@@ -103,7 +103,7 @@ describeWithDatabase('idempotent local demo data', () => {
   });
 
   it('refuses a slug that belongs to an agency with another owner email', async () => {
-    await fixture.client`TRUNCATE agency_members, agency_domains, profiles, agencies`;
+    await fixture.client`TRUNCATE clients, agency_members, agency_domains, profiles, agencies`;
     await database.db
       .insert(agencies)
       .values({ slug: 'taken', name: 'Other agency', notificationEmail: 'other@example.invalid' });

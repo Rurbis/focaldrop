@@ -2,7 +2,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { v7 as uuidv7 } from 'uuid';
 
 import { migrateDatabase } from '../src/db/migrate.js';
-import { agencies, agencyDomains } from '../src/db/schema/index.js';
+import { clients, agencies, agencyDomains } from '../src/db/schema/index.js';
 import { createTestDatabase } from './helpers/database.js';
 
 const describeWithDatabase = describe.skipIf(!process.env.TEST_DATABASE_URL && !process.env.CI);
@@ -32,7 +32,7 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
     return agency;
   }
 
-  it('creates only the four milestone-0 tables, with RLS and prepared columns', async () => {
+  it('creates the milestone-0 tables and clients, with RLS and prepared columns', async () => {
     const tables = await fixture.client<{ tablename: string; rowsecurity: boolean }[]>`
       SELECT tablename, rowsecurity FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename
     `;
@@ -40,16 +40,18 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
       { tablename: 'agencies', rowsecurity: true },
       { tablename: 'agency_domains', rowsecurity: true },
       { tablename: 'agency_members', rowsecurity: true },
+      { tablename: 'clients', rowsecurity: true },
       { tablename: 'profiles', rowsecurity: true },
     ]);
     const columns = await fixture.client<{ column_name: string; data_type: string }[]>`
       SELECT column_name, data_type FROM information_schema.columns
-      WHERE table_schema = 'public' AND column_name IN ('verified_at', 'storage_policy_accepted_at')
+      WHERE table_schema = 'public' AND column_name IN ('verified_at', 'storage_policy_accepted_at', 'whatsapp_opt_in_at')
       ORDER BY column_name
     `;
     expect(columns).toEqual([
       { column_name: 'storage_policy_accepted_at', data_type: 'timestamp with time zone' },
       { column_name: 'verified_at', data_type: 'timestamp with time zone' },
+      { column_name: 'whatsapp_opt_in_at', data_type: 'timestamp with time zone' },
     ]);
   });
 
@@ -126,7 +128,7 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
           'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS accessible
       FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename
     `;
-      expect(privileges).toHaveLength(4);
+      expect(privileges).toHaveLength(5);
       expect(privileges.every(({ accessible }) => !accessible)).toBe(true);
     },
   );
@@ -169,6 +171,11 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
         await tx`INSERT INTO agencies (id, slug, name, notification_email) VALUES (${id}, ${`api-${id}`}, 'API test', 'api@example.invalid')`;
         expect(await tx`SELECT id FROM agencies WHERE id = ${id}`).toHaveLength(1);
         await tx`UPDATE agencies SET name = 'Updated' WHERE id = ${id}`;
+        const clientId = uuidv7();
+        await tx`INSERT INTO clients (id, agency_id, full_name, email) VALUES (${clientId}, ${id}, 'Cliente prueba', 'cliente@example.invalid')`;
+        expect(await tx`SELECT id FROM clients WHERE id = ${clientId}`).toHaveLength(1);
+        await tx`UPDATE clients SET full_name = 'Cliente actualizado' WHERE id = ${clientId}`;
+        await tx`DELETE FROM clients WHERE id = ${clientId}`;
         await tx`DELETE FROM agencies WHERE id = ${id}`;
         throw rollback;
       }),
@@ -176,11 +183,38 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
     expect(await memberships()).toEqual(before);
     const policies =
       await fixture.client`SELECT tablename FROM pg_policies WHERE schemaname = 'public' AND roles = ARRAY['app_api']::name[]`;
-    expect(policies).toHaveLength(4);
+    expect(policies).toHaveLength(5);
+  });
+
+  it('enforces client constraints, composite unique key, and allows shared emails in one agency', async () => {
+    const agency = await insertAgency();
+    const db = drizzle(fixture.client);
+    const sharedEmail = 'familia@example.invalid';
+    const inserted = await db
+      .insert(clients)
+      .values([
+        { agencyId: agency.id, fullName: 'Cliente Uno', email: sharedEmail },
+        { agencyId: agency.id, fullName: 'Cliente Dos', email: sharedEmail },
+      ])
+      .returning();
+    expect(inserted).toHaveLength(2);
+    expect(inserted[0]?.id).toMatch(
+      /^[\da-f]{8}-[\da-f]{4}-7[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/,
+    );
+
+    await expect(
+      fixture.client`INSERT INTO clients (id, agency_id, full_name) VALUES (${uuidv7()}, ${agency.id}, '   ')`,
+    ).rejects.toMatchObject({ code: '23514' });
+    await expect(
+      fixture.client`INSERT INTO clients (id, agency_id, full_name, email) VALUES (${uuidv7()}, ${agency.id}, 'Cliente Upper', 'UPPER@EXAMPLE.INVALID')`,
+    ).rejects.toMatchObject({ code: '23514' });
+    await expect(
+      fixture.client`INSERT INTO clients (id, agency_id, full_name, phone) VALUES (${uuidv7()}, ${agency.id}, 'Cliente Tel', '   ')`,
+    ).rejects.toMatchObject({ code: '23514' });
   });
 
   it('can rerun the migration command without changing the applied history', async () => {
     await migrateDatabase(fixture.url);
-    expect(await fixture.client`SELECT id FROM drizzle.__drizzle_migrations`).toHaveLength(1);
+    expect(await fixture.client`SELECT id FROM drizzle.__drizzle_migrations`).toHaveLength(2);
   });
 });

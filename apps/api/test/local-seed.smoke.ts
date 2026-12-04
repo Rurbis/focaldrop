@@ -33,7 +33,7 @@ try {
     SELECT count(*)::int AS accessible FROM pg_tables
     CROSS JOIN (VALUES ('anon'), ('authenticated'), ('service_role')) AS roles(name)
     WHERE schemaname = 'public'
-      AND tablename IN ('agencies', 'agency_domains', 'profiles', 'agency_members')
+      AND tablename IN ('agencies', 'agency_domains', 'profiles', 'agency_members', 'clients')
       AND has_table_privilege(roles.name, format('%I.%I', schemaname, tablename), 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER')
   `;
   assert.equal(
