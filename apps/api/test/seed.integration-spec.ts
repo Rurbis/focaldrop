@@ -1,11 +1,11 @@
 import { eq } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 
-import { LOCAL_DEMO } from '../src/db/constants/demo.js';
-import { createDatabase } from '../src/db/providers/database.js';
+import { createDatabase } from '../src/db/database.js';
+import { LOCAL_DEMO } from '../src/db/demo.js';
+import { migrateDatabase } from '../src/db/migrate.js';
 import { agencies, agencyDomains, agencyMembers, profiles } from '../src/db/schema/index.js';
-import { migrateDatabase } from '../src/db/services/migrate.js';
-import { provisionAgency, seedDemo } from '../src/db/services/seed.js';
+import { provisionAgency, seedDemo } from '../src/db/seed.js';
 import { createTestDatabase } from './helpers/database.js';
 
 const describeWithDatabase = describe.skipIf(!process.env.TEST_DATABASE_URL && !process.env.CI);

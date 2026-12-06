@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-import { migrateDatabase } from '../src/db/services/migrate.js';
+import { migrateDatabase } from '../src/db/migrate.js';
 import { createTestDatabase } from './helpers/database.js';
 
 const describeWithDatabase = describe.skipIf(!process.env.TEST_DATABASE_URL && !process.env.CI);

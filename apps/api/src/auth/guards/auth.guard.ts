@@ -6,9 +6,10 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 
-import { BEARER_TOKEN_PATTERN } from '../constants/auth.constants.js';
+import { AccessTokenVerifier } from '../access-token.verifier.js';
 import type { AuthenticatedRequest } from '../interfaces/tenant-request.interface.js';
-import { AccessTokenVerifier } from '../providers/access-token.verifier.js';
+
+const BEARER_TOKEN_PATTERN = /^Bearer (\S+)$/i;
 
 @Injectable()
 export class AuthGuard implements CanActivate {

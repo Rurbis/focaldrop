@@ -1,6 +1,6 @@
-import { loadLocalSeedConfig } from '../config/local-config.js';
-import { LOCAL_DEMO } from '../constants/demo.js';
-import { seedLocalDatabase } from '../services/seed-local.js';
+import { LOCAL_DEMO } from '../demo.js';
+import { loadLocalSeedConfig } from '../local-config.js';
+import { seedLocalDatabase } from '../seed-local.js';
 
 try {
   await seedLocalDatabase(loadLocalSeedConfig());

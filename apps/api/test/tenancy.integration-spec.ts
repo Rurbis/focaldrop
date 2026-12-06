@@ -6,13 +6,12 @@ import request from 'supertest';
 
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/bootstrap.js';
-import { createDatabase } from '../src/db/providers/database.js';
+import { createDatabase } from '../src/db/database.js';
+import { DatabaseService } from '../src/db/database.service.js';
+import { migrateDatabase } from '../src/db/migrate.js';
 import { agencies, agencyDomains } from '../src/db/schema/index.js';
-import { DatabaseService } from '../src/db/services/database.service.js';
-import { migrateDatabase } from '../src/db/services/migrate.js';
-import { TENANCY_OPTIONS } from '../src/tenancy/constants/tenancy.constants.js';
-import { readTenancyOptions } from '../src/tenancy/providers/tenancy.options.js';
-import { TenancyRepository } from '../src/tenancy/repositories/tenancy.repository.js';
+import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';
+import { TenancyRepository } from '../src/tenancy/tenancy.repository.js';
 import { createTestDatabase } from './helpers/database.js';
 
 const describeWithDatabase = describe.skipIf(!process.env.TEST_DATABASE_URL && !process.env.CI);

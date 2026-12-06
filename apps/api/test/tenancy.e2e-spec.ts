@@ -7,13 +7,15 @@ import type { App } from 'supertest/types.js';
 
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/bootstrap.js';
-import { DatabaseService } from '../src/db/services/database.service.js';
-import { TENANCY_OPTIONS } from '../src/tenancy/constants/tenancy.constants.js';
-import type { TenancyOptions } from '../src/tenancy/interfaces/tenancy-options.interface.js';
-import { readTenancyOptions } from '../src/tenancy/providers/tenancy.options.js';
-import { TenantContext } from '../src/tenancy/providers/tenant.context.js';
-import { TenancyRepository } from '../src/tenancy/repositories/tenancy.repository.js';
+import { DatabaseService } from '../src/db/database.service.js';
 import { TenancyModule } from '../src/tenancy/tenancy.module.js';
+import {
+  readTenancyOptions,
+  TENANCY_OPTIONS,
+  type TenancyOptions,
+} from '../src/tenancy/tenancy.options.js';
+import { TenancyRepository } from '../src/tenancy/tenancy.repository.js';
+import { TenantContext } from '../src/tenancy/tenant.context.js';
 
 const alpha = {
   id: '0199e0a4-7c2b-7d3e-8f41-2a6b9c0d1e2f',

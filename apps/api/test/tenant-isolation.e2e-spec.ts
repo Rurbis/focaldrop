@@ -6,16 +6,14 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
 import { AppModule } from '../src/app.module.js';
-import { AUTH_OPTIONS } from '../src/auth/constants/auth.constants.js';
+import { AUTH_OPTIONS, readAuthOptions } from '../src/auth/auth.options.js';
+import { AuthRepository } from '../src/auth/auth.repository.js';
 import type { Member } from '../src/auth/interfaces/member.interface.js';
-import { readAuthOptions } from '../src/auth/providers/auth.options.js';
-import { AuthRepository } from '../src/auth/repositories/auth.repository.js';
 import { configureApp } from '../src/bootstrap.js';
-import { DatabaseService } from '../src/db/services/database.service.js';
-import { TENANCY_OPTIONS } from '../src/tenancy/constants/tenancy.constants.js';
-import { readTenancyOptions } from '../src/tenancy/providers/tenancy.options.js';
-import { TenantContext } from '../src/tenancy/providers/tenant.context.js';
-import { TenancyRepository } from '../src/tenancy/repositories/tenancy.repository.js';
+import { DatabaseService } from '../src/db/database.service.js';
+import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';
+import { TenancyRepository } from '../src/tenancy/tenancy.repository.js';
+import { TenantContext } from '../src/tenancy/tenant.context.js';
 import { createSigningKey, signToken, startJwksServer, type SigningKey } from './helpers/jwks.js';
 import { TestDomainsRepository, TestTenantResourcesModule } from './helpers/tenant-resources.js';
 

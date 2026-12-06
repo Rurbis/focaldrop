@@ -4,9 +4,8 @@ import { SetMetadata, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
 
-import { AGENCY_ROLES } from '../constants/auth.constants.js';
 import { requestMember } from '../decorators/current-member.decorator.js';
-import { Roles } from '../decorators/roles.decorator.js';
+import { AGENCY_ROLES, Roles } from '../decorators/roles.decorator.js';
 import { TenantAccess } from '../decorators/tenant-access.decorator.js';
 import type { Member } from '../interfaces/member.interface.js';
 import type { TenantRequest } from '../interfaces/tenant-request.interface.js';

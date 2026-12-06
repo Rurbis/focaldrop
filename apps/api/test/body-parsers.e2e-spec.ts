@@ -10,7 +10,7 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/bootstrap.js';
 import { SENTRY_DATA_COLLECTION } from '../src/constants/sentry.constants.js';
-import { DatabaseService } from '../src/db/services/database.service.js';
+import { DatabaseService } from '../src/db/database.service.js';
 
 @Controller('__test-body')
 class EchoController {

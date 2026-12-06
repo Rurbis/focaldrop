@@ -7,7 +7,7 @@ import type { App } from 'supertest/types.js';
 import { z } from 'zod';
 
 import { AppModule } from '../src/app.module.js';
-import { DatabaseService } from '../src/db/services/database.service.js';
+import { DatabaseService } from '../src/db/database.service.js';
 
 describe('Health endpoint (e2e)', () => {
   let app: INestApplication<App>;

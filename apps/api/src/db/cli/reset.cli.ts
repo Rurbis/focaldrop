@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { loadLocalSeedConfig } from '../config/local-config.js';
-import { migrateDatabase } from '../services/migrate.js';
-import { seedLocalDatabase } from '../services/seed-local.js';
+import { loadLocalSeedConfig } from '../local-config.js';
+import { migrateDatabase } from '../migrate.js';
+import { seedLocalDatabase } from '../seed-local.js';
 
 try {
   // Validate before the destructive CLI operation; never use linked/cloud reset.

@@ -23,11 +23,11 @@ import { RolesGuard } from '../../src/auth/guards/roles.guard.js';
 import { TenantGuard } from '../../src/auth/guards/tenant.guard.js';
 import type { Member } from '../../src/auth/interfaces/member.interface.js';
 import { DatabaseModule } from '../../src/db/database.module.js';
+import { DatabaseService } from '../../src/db/database.service.js';
 import { agencyDomains } from '../../src/db/schema/index.js';
-import { DatabaseService } from '../../src/db/services/database.service.js';
-import { TenantContext } from '../../src/tenancy/providers/tenant.context.js';
-import { TenantRepository } from '../../src/tenancy/repositories/tenant.repository.js';
 import { TenancyModule } from '../../src/tenancy/tenancy.module.js';
+import { TenantContext } from '../../src/tenancy/tenant.context.js';
+import { TenantRepository } from '../../src/tenancy/tenant.repository.js';
 
 // Test-only routes exercise the real guards and repository against an existing
 // tenant-owned table. They are never imported by AppModule or shipped in dist.

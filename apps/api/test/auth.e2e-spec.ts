@@ -8,15 +8,13 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
 import { AppModule } from '../src/app.module.js';
-import { AUTH_OPTIONS } from '../src/auth/constants/auth.constants.js';
-import { readAuthOptions } from '../src/auth/providers/auth.options.js';
-import { AuthRepository } from '../src/auth/repositories/auth.repository.js';
+import { AUTH_OPTIONS, readAuthOptions } from '../src/auth/auth.options.js';
+import { AuthRepository } from '../src/auth/auth.repository.js';
 import { configureApp } from '../src/bootstrap.js';
 import { SENTRY_DATA_COLLECTION } from '../src/constants/sentry.constants.js';
-import { DatabaseService } from '../src/db/services/database.service.js';
-import { TENANCY_OPTIONS } from '../src/tenancy/constants/tenancy.constants.js';
-import { readTenancyOptions } from '../src/tenancy/providers/tenancy.options.js';
-import { TenancyRepository } from '../src/tenancy/repositories/tenancy.repository.js';
+import { DatabaseService } from '../src/db/database.service.js';
+import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';
+import { TenancyRepository } from '../src/tenancy/tenancy.repository.js';
 import { createSigningKey, signToken, startJwksServer, type SigningKey } from './helpers/jwks.js';
 
 const userId = '3f0c8a52-6d1e-4b7a-9c2d-1e5f7a9b0c3d';

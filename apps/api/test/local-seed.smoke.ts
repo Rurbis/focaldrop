@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 
 import { z } from 'zod';
 
-import { loadLocalSeedConfig } from '../src/db/config/local-config.js';
-import { LOCAL_DEMO } from '../src/db/constants/demo.js';
-import { createDatabase } from '../src/db/providers/database.js';
-import { seedLocalDatabase } from '../src/db/services/seed-local.js';
+import { createDatabase } from '../src/db/database.js';
+import { LOCAL_DEMO } from '../src/db/demo.js';
+import { loadLocalSeedConfig } from '../src/db/local-config.js';
+import { seedLocalDatabase } from '../src/db/seed-local.js';
 
 const config = loadLocalSeedConfig();
 assert(config.publicKey, 'Generate the local CLI environment file first.');
