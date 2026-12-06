@@ -13,3 +13,8 @@ Issue: #120 · Autor: Fabian
 ## Tiempo
 
 - H1-03 (Navegación del panel en celular): estimado 2 h; real ≈ 1 h asistida.
+
+## Pendientes
+
+- Quitar el placeholder provisional de `/admin/galleries` en H1-08 (#125) y asegurar que no llegue así a producción si H1-09 sale antes.
+
