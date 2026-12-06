@@ -1,16 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { desc, eq } from 'drizzle-orm';
 
-import { DatabaseService } from '../../db/database.module.js';
-import { clients } from '../../db/schema/index.js';
-import { TenantContext } from '../../tenancy/tenant.context.js';
-import { TenantRepository } from '../../tenancy/tenant.repository.js';
+import { DatabaseService } from '../db/database.module.js';
+import { clients } from '../db/schema/index.js';
+import { TenantContext } from '../tenancy/tenant.context.js';
+import { TenantRepository } from '../tenancy/tenant.repository.js';
 import type {
   ClientRecord,
   ClientsRepositoryPort,
   CreateClientRecordInput,
   UpdateClientRecordInput,
-} from '../interfaces/client-record.interface.js';
+} from './client-record.interface.js';
 
 const CLIENT_COLUMNS = {
   id: clients.id,
@@ -51,10 +51,7 @@ export class ClientsRepository
   }
 
   async update(id: string, input: UpdateClientRecordInput): Promise<ClientRecord | undefined> {
-    const [row] = await this.updateForTenant(
-      { ...input, updatedAt: new Date() },
-      eq(clients.id, id),
-    ).returning(CLIENT_COLUMNS);
+    const [row] = await this.updateForTenant(input, eq(clients.id, id)).returning(CLIENT_COLUMNS);
     return row;
   }
 

@@ -1,9 +1,6 @@
 import type { Client, UpdateClientInput } from '@focaldrop/shared';
 
-import type {
-  ClientRecord,
-  UpdateClientRecordInput,
-} from '../interfaces/client-record.interface.js';
+import type { ClientRecord, UpdateClientRecordInput } from './client-record.interface.js';
 
 export function toClientDto(record: ClientRecord): Client {
   return {

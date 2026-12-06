@@ -7,11 +7,11 @@ import type {
 } from '@focaldrop/shared';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { CLIENT_ERROR_CODES, PG_FOREIGN_KEY_VIOLATION } from '../constants/clients.constants.js';
-import { hasPgErrorCode } from '../helpers/pg-error.helper.js';
-import type { ClientsRepositoryPort } from '../interfaces/client-record.interface.js';
-import { buildUpdatePayload, toClientDto } from '../mappers/client.mapper.js';
-import { ClientsRepository } from '../repositories/clients.repository.js';
+import { hasPgErrorCode, PG_FOREIGN_KEY_VIOLATION } from '../common/pg-error.js';
+import type { ClientsRepositoryPort } from './client-record.interface.js';
+import { buildUpdatePayload, toClientDto } from './client.mapper.js';
+import { CLIENT_ERROR_CODES } from './clients.constants.js';
+import { ClientsRepository } from './clients.repository.js';
 
 @Injectable()
 export class ClientsService {

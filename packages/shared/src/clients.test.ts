@@ -11,6 +11,7 @@ import {
   ClientSchema,
   CreateClientSchema,
   DeletedClientResponseSchema,
+  normalizeOptionalText,
   UpdateClientSchema,
 } from './clients.js';
 
@@ -125,6 +126,15 @@ describe('clients schemas', () => {
     expect(UpdateClientSchema.parse({ fullName: '  Nuevo Nombre  ' })).toEqual({
       fullName: 'Nuevo Nombre',
     });
+  });
+
+  it('normalizes optional text consistently for shared and web helpers', () => {
+    expect(normalizeOptionalText('  Ana López  ')).toBe('Ana López');
+    expect(normalizeOptionalText('  ANA@EXAMPLE.COM  ', true)).toBe('ana@example.com');
+    expect(normalizeOptionalText('   ')).toBeNull();
+    expect(normalizeOptionalText('')).toBeNull();
+    expect(normalizeOptionalText(null)).toBeNull();
+    expect(normalizeOptionalText(undefined)).toBeUndefined();
   });
 
   it('rejects empty update payloads and unknown-only updates', () => {

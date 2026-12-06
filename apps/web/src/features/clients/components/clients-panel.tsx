@@ -1,12 +1,6 @@
 'use client';
 
-import type {
-  AgencyMemberRole,
-  Client,
-  CreateClientInput,
-  UpdateClientInput,
-} from '@focaldrop/shared';
-import { useRouter } from 'next/navigation';
+import type { AgencyMemberRole, Client } from '@focaldrop/shared';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -16,83 +10,45 @@ import { Cell, Column, Row, Table, TableBody, TableHeader } from '@/components/u
 import { TextField } from '@/components/ui/text-field';
 import { t } from '@/i18n/es-MX';
 
-import { createClient, deleteClient, updateClient } from '../api';
+import { deleteClientAction } from '../actions';
+import { matchesClientQuery } from '../client-form.model';
 import { ClientForm } from './client-form';
 
 type FormMode = { type: 'closed' } | { type: 'create' } | { type: 'edit'; client: Client };
 type Feedback = { tone: 'success' | 'error'; text: string };
 
-function matchesQuery(client: Client, query: string): boolean {
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) return true;
-  return (
-    client.fullName.toLowerCase().includes(normalized) ||
-    (client.email?.toLowerCase().includes(normalized) ?? false) ||
-    (client.phone?.toLowerCase().includes(normalized) ?? false)
-  );
-}
-
 export function ClientsPanel({
-  initialClients,
+  clients,
   role,
 }: {
-  initialClients: Client[];
+  clients: readonly Client[];
   role: AgencyMemberRole;
 }) {
-  const router = useRouter();
-  const [clients, setClients] = useState<Client[]>(initialClients);
   const [search, setSearch] = useState('');
   const [formMode, setFormMode] = useState<FormMode>({ type: 'closed' });
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
 
-  const filteredClients = clients.filter((client) => matchesQuery(client, search));
+  const filteredClients = clients.filter((client) => matchesClientQuery(client, search));
   const emptyText =
     clients.length === 0 ? t.admin.clients.empty.body : t.admin.clients.empty.noMatches;
 
-  async function handleCreate(input: CreateClientInput): Promise<boolean> {
-    setIsSubmitting(true);
-    setFormError(null);
-    const result = await createClient(input);
-    setIsSubmitting(false);
-
-    if (!result.ok) {
-      setFormError(t.admin.clients.errors[result.errorKey]);
-      return false;
-    }
-
-    setClients((current) => [result.data, ...current]);
+  function handleSaved(client: Client, mode: 'create' | 'edit'): void {
     setFormMode({ type: 'closed' });
-    setFeedback({ tone: 'success', text: t.admin.clients.status.created(result.data.fullName) });
-    router.refresh();
-    return true;
-  }
-
-  async function handleUpdate(id: string, input: UpdateClientInput): Promise<boolean> {
-    setIsSubmitting(true);
-    setFormError(null);
-    const result = await updateClient(id, input);
-    setIsSubmitting(false);
-
-    if (!result.ok) {
-      setFormError(t.admin.clients.errors[result.errorKey]);
-      return false;
-    }
-
-    setClients((current) => current.map((client) => (client.id === id ? result.data : client)));
-    setFormMode({ type: 'closed' });
-    setFeedback({ tone: 'success', text: t.admin.clients.status.updated(result.data.fullName) });
-    router.refresh();
-    return true;
+    setFeedback({
+      tone: 'success',
+      text:
+        mode === 'create'
+          ? t.admin.clients.status.created(client.fullName)
+          : t.admin.clients.status.updated(client.fullName),
+    });
   }
 
   async function handleDelete(client: Client): Promise<void> {
     if (deletingId !== null) return;
     setDeletingId(client.id);
     setFeedback(null);
-    const result = await deleteClient(client.id);
+    const result = await deleteClientAction(client.id);
     setDeletingId(null);
 
     if (!result.ok) {
@@ -100,13 +56,10 @@ export function ClientsPanel({
       return;
     }
 
-    setClients((current) => current.filter((item) => item.id !== client.id));
     if (formMode.type === 'edit' && formMode.client.id === client.id) {
       setFormMode({ type: 'closed' });
-      setFormError(null);
     }
     setFeedback({ tone: 'success', text: t.admin.clients.status.deleted(client.fullName) });
-    router.refresh();
   }
 
   return (
@@ -123,7 +76,6 @@ export function ClientsPanel({
         {formMode.type !== 'create' && (
           <Button
             onPress={() => {
-              setFormError(null);
               setFeedback(null);
               setFormMode({ type: 'create' });
             }}
@@ -140,13 +92,8 @@ export function ClientsPanel({
           key="create-client"
           mode="create"
           existingClients={clients}
-          isSubmitting={isSubmitting}
-          serverError={formError}
-          onSubmit={handleCreate}
-          onCancel={() => {
-            setFormError(null);
-            setFormMode({ type: 'closed' });
-          }}
+          onSaved={handleSaved}
+          onCancel={() => setFormMode({ type: 'closed' })}
         />
       )}
 
@@ -156,13 +103,8 @@ export function ClientsPanel({
           mode="edit"
           initialClient={formMode.client}
           existingClients={clients}
-          isSubmitting={isSubmitting}
-          serverError={formError}
-          onSubmit={(input) => handleUpdate(formMode.client.id, input)}
-          onCancel={() => {
-            setFormError(null);
-            setFormMode({ type: 'closed' });
-          }}
+          onSaved={handleSaved}
+          onCancel={() => setFormMode({ type: 'closed' })}
         />
       )}
 
@@ -224,7 +166,6 @@ export function ClientsPanel({
                     size="sm"
                     isDisabled={deletingId === client.id}
                     onPress={() => {
-                      setFormError(null);
                       setFeedback(null);
                       setFormMode({ type: 'edit', client });
                     }}

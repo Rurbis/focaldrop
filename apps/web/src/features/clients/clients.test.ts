@@ -1,12 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ token: vi.fn<() => Promise<string>>() }));
+const mocks = vi.hoisted(() => ({
+  token: vi.fn<() => Promise<string>>(),
+  host: vi.fn<() => string | null>(),
+  revalidatePath: vi.fn<(path: string) => void>(),
+}));
+
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/api/session', () => ({ getApiAccessToken: mocks.token }));
+vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
+vi.mock('next/headers', () => ({
+  headers: () => Promise.resolve(new Headers(mocks.host() ? { host: mocks.host()! } : {})),
+}));
 
 import { ApiError } from '@/lib/api/errors';
+import { t } from '@/i18n/es-MX';
 
-import { createClient, deleteClient, updateClient } from './api';
+import { createClientAction, deleteClientAction, updateClientAction } from './actions';
+import { createInitialClientFormState } from './client-form.model';
 import { getAdminClients } from './server';
 
 const sampleClient = {
@@ -23,8 +34,24 @@ const sampleClient = {
 const fetchMock = vi.fn<typeof fetch>();
 const log = vi.fn();
 
+function clientForm(values: { fullName?: string; email?: string; phone?: string; notes?: string }) {
+  const data = new FormData();
+  if (values.fullName !== undefined) data.set('fullName', values.fullName);
+  if (values.email !== undefined) data.set('email', values.email);
+  if (values.phone !== undefined) data.set('phone', values.phone);
+  if (values.notes !== undefined) data.set('notes', values.notes);
+  return data;
+}
+
+function readJsonBody(body: BodyInit | null | undefined): unknown {
+  if (typeof body !== 'string') throw new Error('Expected serialized JSON body.');
+  return JSON.parse(body);
+}
+
 beforeEach(() => {
   mocks.token.mockReset().mockResolvedValue('verified-test-token');
+  mocks.host.mockReset().mockReturnValue('AGENCY.example.test:3000');
+  mocks.revalidatePath.mockReset();
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
   vi.stubEnv('API_URL', 'https://api.example.test');
@@ -85,33 +112,109 @@ describe('getAdminClients', () => {
   });
 });
 
-describe('browser client mutations', () => {
-  it('creates, updates, and deletes clients through /api/admin/clients', async () => {
+describe('client server actions', () => {
+  it('validates locally before calling Nest on create and preserves entered draft values', async () => {
+    const result = await createClientAction(
+      createInitialClientFormState(null),
+      clientForm({ fullName: '   ', email: 'not-an-email', phone: '551234', notes: '' }),
+    );
+
+    expect(result).toEqual({
+      status: 'error',
+      attempt: 1,
+      values: { fullName: '   ', email: 'not-an-email', phone: '551234', notes: '' },
+      fieldErrors: {
+        fullName: t.admin.clients.validation.fullNameRequired,
+        email: t.admin.clients.validation.emailInvalid,
+      },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it('creates and updates clients via Nest server-to-server and revalidates /admin/clients', async () => {
     fetchMock
       .mockResolvedValueOnce(Response.json(sampleClient, { status: 201 }))
-      .mockResolvedValueOnce(Response.json({ ...sampleClient, fullName: 'María Actualizada' }))
-      .mockResolvedValueOnce(Response.json({ id: sampleClient.id }));
+      .mockResolvedValueOnce(Response.json({ ...sampleClient, fullName: 'María Actualizada' }));
 
-    await expect(
-      createClient({
-        fullName: 'María López',
-        email: 'maria@example.invalid',
+    const created = await createClientAction(
+      createInitialClientFormState(null),
+      clientForm({
+        fullName: '  María López  ',
+        email: '  MARIA@EXAMPLE.INVALID  ',
         phone: '+52 55 1234 5678',
         notes: 'Sesión civil',
       }),
-    ).resolves.toEqual({ ok: true, data: sampleClient });
+    );
+    expect(created).toMatchObject({ status: 'saved', mode: 'create', client: sampleClient });
+    const [createUrl, createInit] = fetchMock.mock.calls[0] ?? [];
+    expect(createUrl instanceof URL ? createUrl.href : createUrl).toBe(
+      'https://api.example.test/admin/clients',
+    );
+    expect(new Headers(createInit?.headers).get('x-tenant-host')).toBe('agency.example.test');
+    expect(readJsonBody(createInit?.body)).toEqual({
+      fullName: 'María López',
+      email: 'maria@example.invalid',
+      phone: '+52 55 1234 5678',
+      notes: 'Sesión civil',
+    });
 
-    await expect(updateClient(sampleClient.id, { fullName: 'María Actualizada' })).resolves.toEqual(
-      {
-        ok: true,
-        data: { ...sampleClient, fullName: 'María Actualizada' },
-      },
+    const updated = await updateClientAction(
+      sampleClient,
+      createInitialClientFormState(sampleClient),
+      clientForm({
+        fullName: 'María Actualizada',
+        email: sampleClient.email,
+        phone: sampleClient.phone,
+        notes: sampleClient.notes,
+      }),
+    );
+    expect(updated).toMatchObject({
+      status: 'saved',
+      mode: 'edit',
+      client: { ...sampleClient, fullName: 'María Actualizada' },
+    });
+    expect(readJsonBody(fetchMock.mock.calls[1]?.[1]?.body)).toEqual({
+      fullName: 'María Actualizada',
+    });
+    expect(mocks.revalidatePath).toHaveBeenCalledTimes(2);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith('/admin/clients');
+  });
+
+  it('rejects unchanged edits without calling Nest', async () => {
+    const result = await updateClientAction(
+      sampleClient,
+      createInitialClientFormState(sampleClient),
+      clientForm({
+        fullName: sampleClient.fullName,
+        email: sampleClient.email,
+        phone: sampleClient.phone,
+        notes: sampleClient.notes,
+      }),
     );
 
-    await expect(deleteClient(sampleClient.id)).resolves.toEqual({
+    expect(result).toEqual({
+      status: 'error',
+      attempt: 1,
+      values: {
+        fullName: sampleClient.fullName,
+        email: sampleClient.email,
+        phone: sampleClient.phone,
+        notes: sampleClient.notes,
+      },
+      fieldErrors: { form: t.admin.clients.validation.noChanges },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('deletes clients and revalidates /admin/clients', async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ id: sampleClient.id }));
+
+    await expect(deleteClientAction(sampleClient.id)).resolves.toEqual({
       ok: true,
       data: { id: sampleClient.id },
     });
+    expect(mocks.revalidatePath).toHaveBeenCalledWith('/admin/clients');
   });
 
   it.each([
@@ -121,33 +224,44 @@ describe('browser client mutations', () => {
     [404, {}, 'notFound'],
     [409, { code: 'CLIENT_HAS_GALLERIES' }, 'hasGalleries'],
     [500, {}, 'unexpected'],
-  ] as const)('maps HTTP %s to errorKey %s', async (status, body, expectedKey) => {
-    fetchMock.mockResolvedValue(Response.json(body, { status }));
-    await expect(deleteClient(sampleClient.id)).resolves.toEqual({
-      ok: false,
-      errorKey: expectedKey,
-      status,
-      code: 'code' in body ? body.code : null,
-    });
-  });
+  ] as const)(
+    'maps HTTP %s to errorKey %s without revalidating',
+    async (status, body, expected) => {
+      fetchMock.mockResolvedValueOnce(Response.json(body, { status }));
+      await expect(deleteClientAction(sampleClient.id)).resolves.toEqual({
+        ok: false,
+        errorKey: expected,
+        status,
+        code: 'code' in body ? body.code : null,
+      });
+      expect(mocks.revalidatePath).not.toHaveBeenCalled();
+    },
+  );
 
-  it('returns unexpected when response fails schema check or network throws', async () => {
+  it('maps session 401 errors, invalid response shapes, and network errors cleanly', async () => {
+    mocks.token.mockRejectedValueOnce(new ApiError(401, 'AUTHENTICATION_REQUIRED'));
+    await expect(deleteClientAction(sampleClient.id)).resolves.toEqual({
+      ok: false,
+      errorKey: 'sessionEnded',
+      status: 401,
+      code: null,
+    });
+
     fetchMock.mockResolvedValueOnce(Response.json({ broken: true }));
-    await expect(
-      createClient({ fullName: 'Ana', email: null, phone: null, notes: null }),
-    ).resolves.toEqual({
-      ok: false,
-      errorKey: 'unexpected',
-      status: 502,
-      code: 'INVALID_CLIENT_RESPONSE',
-    });
-
-    fetchMock.mockRejectedValueOnce(new TypeError('offline'));
-    await expect(deleteClient(sampleClient.id)).resolves.toEqual({
+    await expect(deleteClientAction(sampleClient.id)).resolves.toEqual({
       ok: false,
       errorKey: 'unexpected',
       status: null,
       code: null,
     });
+
+    fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+    await expect(deleteClientAction(sampleClient.id)).resolves.toEqual({
+      ok: false,
+      errorKey: 'unexpected',
+      status: null,
+      code: null,
+    });
+    expect(log).toHaveBeenCalledTimes(2);
   });
 });

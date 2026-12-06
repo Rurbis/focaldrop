@@ -1,8 +1,9 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CLIENT_ERROR_CODES, PG_FOREIGN_KEY_VIOLATION } from '../constants/clients.constants.js';
-import type { ClientRecord, ClientsRepositoryPort } from '../interfaces/client-record.interface.js';
+import { PG_FOREIGN_KEY_VIOLATION } from '../common/pg-error.js';
+import type { ClientRecord, ClientsRepositoryPort } from './client-record.interface.js';
+import { CLIENT_ERROR_CODES } from './clients.constants.js';
 import { ClientsService } from './clients.service.js';
 
 const now = new Date('2026-12-04T12:00:00.000Z');

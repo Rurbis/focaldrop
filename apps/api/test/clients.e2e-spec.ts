@@ -9,15 +9,13 @@ import { AppModule } from '../src/app.module.js';
 import { AUTH_OPTIONS, readAuthOptions } from '../src/auth/auth.options.js';
 import { AuthRepository } from '../src/auth/auth.repository.js';
 import { configureApp } from '../src/bootstrap.js';
-import {
-  CLIENT_ERROR_CODES,
-  PG_FOREIGN_KEY_VIOLATION,
-} from '../src/clients/constants/clients.constants.js';
+import { CLIENT_ERROR_CODES } from '../src/clients/clients.constants.js';
 import type {
   ClientRecord,
   ClientsRepositoryPort,
-} from '../src/clients/interfaces/client-record.interface.js';
-import { ClientsRepository } from '../src/clients/repositories/clients.repository.js';
+} from '../src/clients/client-record.interface.js';
+import { ClientsRepository } from '../src/clients/clients.repository.js';
+import { PG_FOREIGN_KEY_VIOLATION } from '../src/common/pg-error.js';
 import { DatabaseService } from '../src/db/database.module.js';
 import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';
 import { TenancyRepository } from '../src/tenancy/tenancy.repository.js';

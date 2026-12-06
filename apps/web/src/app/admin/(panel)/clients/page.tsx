@@ -58,5 +58,5 @@ export default async function AdminClientsPage() {
     );
   }
 
-  return <ClientsPanel initialClients={clientsResult.items} role={home.me.role} />;
+  return <ClientsPanel clients={clientsResult.items} role={home.me.role} />;
 }

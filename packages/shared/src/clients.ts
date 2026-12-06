@@ -5,7 +5,9 @@ export const CLIENT_EMAIL_MAX_LENGTH = 254;
 export const CLIENT_PHONE_MAX_LENGTH = 40;
 export const CLIENT_NOTES_MAX_LENGTH = 2000;
 
-function normalizeOptionalText(value: unknown, lowercase = false): unknown {
+export function normalizeOptionalText(value: string, lowercase?: boolean): string | null;
+export function normalizeOptionalText(value: unknown, lowercase?: boolean): unknown;
+export function normalizeOptionalText(value: unknown, lowercase = false): unknown {
   if (value === undefined || value === null) return value;
   if (typeof value !== 'string') return value;
   const trimmed = value.trim();

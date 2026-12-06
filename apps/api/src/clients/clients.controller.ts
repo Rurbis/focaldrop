@@ -21,15 +21,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { AuthGuard } from '../../auth/auth.guard.js';
-import { Roles } from '../../auth/roles.decorator.js';
-import { RolesGuard } from '../../auth/roles.guard.js';
-import { TenantGuard } from '../../auth/tenant.guard.js';
-import { CLIENTS_ROUTE } from '../constants/clients.constants.js';
-import { ZodValidationPipe } from '../pipes/zod-validation.pipe.js';
-import { ClientsService } from '../services/clients.service.js';
+import { AuthGuard } from '../auth/auth.guard.js';
+import { Roles } from '../auth/roles.decorator.js';
+import { RolesGuard } from '../auth/roles.guard.js';
+import { TenantGuard } from '../auth/tenant.guard.js';
+import { ClientsService } from './clients.service.js';
 
-@Controller(CLIENTS_ROUTE)
+@Controller('admin/clients')
 @UseGuards(AuthGuard, TenantGuard, RolesGuard)
 @Roles('owner', 'staff')
 export class ClientsController {
@@ -43,23 +41,21 @@ export class ClientsController {
 
   @Get(':id')
   @Header('Cache-Control', 'no-store')
-  findById(@Param('id', new ZodValidationPipe(ClientIdSchema)) id: string): Promise<Client> {
+  findById(@Param('id', { schema: ClientIdSchema }) id: string): Promise<Client> {
     return this.clients.findById(id);
   }
 
   @Post()
   @Header('Cache-Control', 'no-store')
-  create(
-    @Body(new ZodValidationPipe(CreateClientSchema)) input: CreateClientInput,
-  ): Promise<Client> {
+  create(@Body({ schema: CreateClientSchema }) input: CreateClientInput): Promise<Client> {
     return this.clients.create(input);
   }
 
   @Patch(':id')
   @Header('Cache-Control', 'no-store')
   update(
-    @Param('id', new ZodValidationPipe(ClientIdSchema)) id: string,
-    @Body(new ZodValidationPipe(UpdateClientSchema)) input: UpdateClientInput,
+    @Param('id', { schema: ClientIdSchema }) id: string,
+    @Body({ schema: UpdateClientSchema }) input: UpdateClientInput,
   ): Promise<Client> {
     return this.clients.update(id, input);
   }
@@ -67,9 +63,7 @@ export class ClientsController {
   @Delete(':id')
   @Header('Cache-Control', 'no-store')
   @Roles('owner')
-  remove(
-    @Param('id', new ZodValidationPipe(ClientIdSchema)) id: string,
-  ): Promise<DeletedClientResponse> {
+  remove(@Param('id', { schema: ClientIdSchema }) id: string): Promise<DeletedClientResponse> {
     return this.clients.remove(id);
   }
 }
