@@ -23,9 +23,9 @@
   },
   "dependencies": {
     "@focaldrop/shared": "workspace:*",
-    "@sentry/nextjs": "11.14.0",
+    "@sentry/nextjs": "11.16.0",
     "@supabase/ssr": "0.12.7",
-    "@supabase/supabase-js": "2.119.1",
+    "@supabase/supabase-js": "2.119.2",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-aria": "3.53.1",
@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
-    "@opennextjs/cloudflare": "1.20.17",
+    "@opennextjs/cloudflare": "1.20.18",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.2",
@@ -44,6 +44,6 @@
     "@types/react-dom": "19.3.0",
     "tailwindcss": "4.3.5",
     "vitest": "4.1.12",
-    "wrangler": "4.164.0"
+    "wrangler": "4.166.0"
   }
 }
