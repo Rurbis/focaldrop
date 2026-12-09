@@ -12,7 +12,7 @@ import { AUTH_OPTIONS, readAuthOptions } from '../src/auth/auth.options.js';
 import { configureApp } from '../src/bootstrap.js';
 import { CLIENT_ERROR_CODES } from '../src/clients/clients.constants.js';
 import { createDatabase } from '../src/db/database.js';
-import { DatabaseService } from '../src/db/database.module.js';
+import { DatabaseService } from '../src/db/database.service.js';
 import { migrateDatabase } from '../src/db/migrate.js';
 import {
   agencies,

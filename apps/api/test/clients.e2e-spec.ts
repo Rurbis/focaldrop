@@ -16,7 +16,7 @@ import type {
 } from '../src/clients/client-record.interface.js';
 import { ClientsRepository } from '../src/clients/clients.repository.js';
 import { PG_FOREIGN_KEY_VIOLATION } from '../src/common/pg-error.js';
-import { DatabaseService } from '../src/db/database.module.js';
+import { DatabaseService } from '../src/db/database.service.js';
 import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';
 import { TenancyRepository } from '../src/tenancy/tenancy.repository.js';
 import { createSigningKey, signToken, startJwksServer, type SigningKey } from './helpers/jwks.js';

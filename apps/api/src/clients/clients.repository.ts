@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { desc, eq } from 'drizzle-orm';
 
-import { DatabaseService } from '../db/database.module.js';
+import { DatabaseService } from '../db/database.service.js';
 import { clients } from '../db/schema/index.js';
 import { TenantContext } from '../tenancy/tenant.context.js';
 import { TenantRepository } from '../tenancy/tenant.repository.js';

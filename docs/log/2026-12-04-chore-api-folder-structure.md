@@ -1,4 +1,4 @@
-# chore(api): organize existing api modules into role-based subfolders
+# chore(api): organize api modules by NestJS conventions
 
 Autor: Fabian
 
