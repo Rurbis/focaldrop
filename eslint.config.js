@@ -82,6 +82,25 @@ export default defineConfig([
     },
   },
   {
+    // Only the storage module talks to R2 (#118): everything else injects
+    // OBJECT_STORAGE, so the credentials and the signer stay in one place.
+    files: ['apps/**/*.{ts,tsx}'],
+    ignores: ['apps/api/src/storage/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'aws4fetch',
+              message: 'Inject OBJECT_STORAGE from apps/api/src/storage instead of signing here.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Next.js and React hooks rules for the web app. eslint-config-next is not used:
     // it pulls eslint-plugin-react and eslint-plugin-import, which do not support
     // ESLint 10 yet (D115). jsx-a11y joins when it does.

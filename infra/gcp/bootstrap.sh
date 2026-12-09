@@ -18,6 +18,8 @@ POOL='github'                    # Workload Identity pool
 PROVIDER='github-actions'        # OIDC provider inside the pool
 BUDGET_TOPIC='billing-alerts'    # Pub/Sub topic the budget publishes to
 DB_SECRET='api-database-url-staging'  # Secret Manager secret with the API's DATABASE_URL
+R2_SECRET_STAGING='api-r2-secret-access-key-staging'        # Secret half of the staging R2 token (#118)
+R2_SECRET_PRODUCTION='api-r2-secret-access-key-production'  # Same for production; no reader until #126
 # Immutable GitHub IDs of Rurbis/focaldrop. Names can be renamed or reused;
 # IDs cannot, so access is granted by ID.
 GITHUB_REPO_ID='1414983088'
@@ -121,6 +123,19 @@ gcloud secrets add-iam-policy-binding "${DB_SECRET}" \
   --member="serviceAccount:${RUNTIME_SA}" \
   --role='roles/secretmanager.secretAccessor' >/dev/null
 
+step 'R2 secrets (#118)'
+# The secret half of each environment's R2 token. Like DATABASE_URL, the script
+# only creates them empty; the values are added by hand (README).
+for secret in "${R2_SECRET_STAGING}" "${R2_SECRET_PRODUCTION}"; do
+  if ! gcloud secrets describe "${secret}" >/dev/null 2>&1; then
+    gcloud secrets create "${secret}"       --replication-policy=user-managed       --locations="${REGION}"
+  fi
+done
+# The staging API reads only the staging token. The production token gets its
+# reader with the production service account (#126), so the staging runtime
+# can never write to the production bucket.
+gcloud secrets add-iam-policy-binding "${R2_SECRET_STAGING}"   --member="serviceAccount:${RUNTIME_SA}"   --role='roles/secretmanager.secretAccessor' >/dev/null
+
 step "Workload Identity Federation (${POOL}/${PROVIDER})"
 if ! gcloud iam workload-identity-pools describe "${POOL}" --location=global >/dev/null 2>&1; then
   gcloud iam workload-identity-pools create "${POOL}" \
@@ -193,9 +208,11 @@ for sa in "${RUNTIME_SA}" "${DEPLOYER_SA}" "${GUARD_SA}" "${BUILDER_SA}"; do
 done
 echo 'OK: no user-managed keys.'
 
-if [[ -z "$(gcloud secrets versions list "${DB_SECRET}" --filter='state=ENABLED' --limit=1 --format='value(name)')" ]]; then
-  echo "WARNING: ${DB_SECRET} has no value yet; the API deploy fails until it does (README)." >&2
-fi
+for secret in "${DB_SECRET}" "${R2_SECRET_STAGING}"; do
+  if [[ -z "$(gcloud secrets versions list "${secret}" --filter='state=ENABLED' --limit=1 --format='value(name)')" ]]; then
+    echo "WARNING: ${secret} has no value yet; the API deploy fails until it does (README)." >&2
+  fi
+done
 
 PROVIDER_NAME="$(gcloud iam workload-identity-pools providers describe "${PROVIDER}" \
   --location=global --workload-identity-pool="${POOL}" --format='value(name)')"

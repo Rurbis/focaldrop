@@ -1,0 +1,9 @@
+[
+  {
+    "AllowedOrigins": ["https://*.focaldrop.com"],
+    "AllowedMethods": ["GET", "HEAD", "PUT"],
+    "AllowedHeaders": ["content-type"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
