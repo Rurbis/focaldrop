@@ -7,6 +7,7 @@ import {
   Input,
   Label,
   Text,
+  TextArea,
 } from 'react-aria-components';
 
 export type TextFieldProps = Omit<AriaTextFieldProps, 'className' | 'children' | 'spellCheck'> & {
@@ -17,26 +18,37 @@ export type TextFieldProps = Omit<AriaTextFieldProps, 'className' | 'children' |
   placeholder?: string;
   /** Off for emails, codes and usernames: a red underline there only distracts. */
   spellCheck?: boolean;
+  multiline?: boolean;
+  rows?: number;
 };
 
-/** Labelled input with its description and error, wired for screen readers. */
+const fieldClassName =
+  'rounded-ui border border-field bg-surface px-3.5 py-3 text-body text-ink placeholder:text-ink-muted data-invalid:border-danger';
+
+/** Labelled input or textarea with its description and error, wired for screen readers. */
 export function TextField({
   label,
   description,
   errorMessage,
   placeholder,
   spellCheck,
+  multiline = false,
+  rows,
   ...props
 }: TextFieldProps) {
   return (
     <AriaTextField {...props} className="flex flex-col gap-1.5">
       <Label className="text-ui font-medium">{label}</Label>
-      <Input
-        placeholder={placeholder}
-        spellCheck={spellCheck}
-        // 16 px text keeps iOS from zooming into the field.
-        className="rounded-ui border border-field bg-surface px-3.5 py-3 text-body text-ink placeholder:text-ink-muted data-invalid:border-danger"
-      />
+      {multiline ? (
+        <TextArea
+          rows={rows}
+          placeholder={placeholder}
+          spellCheck={spellCheck}
+          className={fieldClassName}
+        />
+      ) : (
+        <Input placeholder={placeholder} spellCheck={spellCheck} className={fieldClassName} />
+      )}
       {description && (
         <Text slot="description" className="text-caption text-ink-muted">
           {description}
