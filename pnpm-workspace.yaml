@@ -21,8 +21,8 @@ minimumReleaseAge: 20160
 #   - next@16.4.6 # GHSA-xxxx-xxxx-xxxx · 14 days on 2026-12-01
 # https://pnpm.io/10.x/settings#minimumreleaseageexclude
 minimumReleaseAgeExclude:
-  - cross-spawn@7.1.0 # GHSA-ghv9-86vm-4v8m · 14 days on 2026-12-12
-  - terser@5.51.3 # GHSA-6jpm-p5cq-9q44 · 14 days on 2026-12-04
+  - cross-spawn@7.1.1 # GHSA-w3gc-668g-rf8f · 14 days on 2026-12-12
+  - minimatch@11.0.10 # GHSA-3924-r96c-gp9w · 14 days on 2026-12-14
 
 # sharp (Next's optional native image optimizer) cannot run in a Worker, and
 # OpenNext's bundler follows pnpm's links straight to it (S-4, D129). Images
@@ -38,14 +38,15 @@ hoistPattern:
 
 overrides:
   # glob has GHSA-3g3m-2fjr-6pw4 and GHSA-qxr8-q827-836c, and minimatch
-  # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw and GHSA-c859-jr93-m5j4. Only
-  # glob 14.0.6 and minimatch 11.0.8 or newer fix all of them. OpenNext, ESLint,
-  # the Nest CLI (which pins minimatch 11.0.5) and Sentry's bundler plugins still
-  # ask for older ones. All of them are build tools: their patterns come from
-  # this repo, none passes an AbortSignal and none calls minimatch.escape().
-  # Remove each once those packages accept glob 14.0.6 and minimatch 11.0.8.
+  # GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and
+  # GHSA-3924-r96c-gp9w. Only glob 14.0.6 and minimatch 11.0.10 or newer fix all
+  # of them. OpenNext, ESLint, the Nest CLI (which pins minimatch 11.0.5) and
+  # Sentry's bundler plugins still ask for older ones. All of them are build
+  # tools: their patterns and options come from this repo, none passes an
+  # AbortSignal or a __proto__ option and none calls minimatch.escape().
+  # Remove each once those packages accept glob 14.0.6 and minimatch 11.0.10.
   'glob@>=9.0.0 <14.0.6': 14.0.6
-  'minimatch@>=7.0.0 <11.0.8': 11.0.9
+  'minimatch@>=7.0.0 <11.0.10': 11.0.10
   # wrangler's local runtime (miniflare) pins ws 8.21.0, which has the denial
   # of service GHSA-37g9-w4hg-h9qr. It only runs on developer machines, never
   # in the Worker. Remove once miniflare ships ws 8.23.0 or newer.
