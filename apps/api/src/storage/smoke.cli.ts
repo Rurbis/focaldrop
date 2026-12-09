@@ -31,6 +31,8 @@ function readSmokeOptions(): R2Options {
   return options;
 }
 
+const KNOWN_BUCKETS = ['focaldrop-dev', 'focaldrop-staging', 'focaldrop-production'] as const;
+
 let storage: R2ObjectStorage | undefined;
 const key = `smoke/${uuidv7()}.txt`;
 
@@ -66,8 +68,12 @@ try {
     throw new SafeError('The object is still there after the delete.');
   }
 
+  // The name printed comes from this list, never from the environment, so
+  // nothing read next to the credentials reaches the log (CodeQL).
+  const bucketLabel =
+    KNOWN_BUCKETS.find((name) => name === options.bucket) ?? 'a bucket outside the known three';
   console.info(
-    `OK · ${options.bucket}: presigned PUT, another Content-Type refused, HeadObject ${body.byteLength} bytes, deleted.`,
+    `OK · ${bucketLabel}: presigned PUT, another Content-Type refused, HeadObject ${body.byteLength} bytes, deleted.`,
   );
 } catch (error) {
   console.error(safeErrorMessage(error, 'Storage smoke failed: unexpected network error.'));
