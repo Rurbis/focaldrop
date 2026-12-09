@@ -125,23 +125,109 @@ describe('validateEnv', () => {
   });
 });
 
+// Fake values with the right shape; none of them opens anything.
+const r2 = {
+  R2_ACCOUNT_ID: '0123456789abcdef0123456789abcdef',
+  R2_BUCKET: 'focaldrop-staging',
+  R2_ACCESS_KEY_ID: 'test-access-key-id',
+  R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
+};
+
+describe('validateEnv · R2', () => {
+  it('accepts all four R2 variables', () => {
+    expect(validateEnv({ NODE_ENV: 'development', ...r2 })).toMatchObject(r2);
+  });
+
+  it('accepts none of them, or all four empty, outside deployments', () => {
+    expect(validateEnv({ NODE_ENV: 'development' }).R2_BUCKET).toBeUndefined();
+    expect(
+      validateEnv({
+        NODE_ENV: 'development',
+        R2_ACCOUNT_ID: '',
+        R2_BUCKET: '',
+        R2_ACCESS_KEY_ID: '',
+        R2_SECRET_ACCESS_KEY: '',
+      }).R2_BUCKET,
+    ).toBeUndefined();
+  });
+
+  it('rejects half a configuration and names what is missing', () => {
+    const { R2_SECRET_ACCESS_KEY: _secret, R2_ACCESS_KEY_ID: _id, ...partial } = r2;
+
+    expect(() => validateEnv({ NODE_ENV: 'development', ...partial })).toThrow(
+      /R2_ACCESS_KEY_ID: Set all four R2 variables or none..*R2_SECRET_ACCESS_KEY/,
+    );
+  });
+
+  it.each(['0123456789ABCDEF0123456789ABCDEF', '0123', 'not-an-account-id-not-an-acco'])(
+    'rejects the account ID "%s"',
+    (R2_ACCOUNT_ID) => {
+      expect(() => validateEnv({ NODE_ENV: 'development', ...r2, R2_ACCOUNT_ID })).toThrow(
+        /R2_ACCOUNT_ID: Expected a 32-character Cloudflare account ID/,
+      );
+    },
+  );
+
+  it.each(['Focaldrop', 'fd', '-focaldrop', 'focaldrop-', 'focal_drop', 'a'.repeat(64)])(
+    'rejects the bucket name "%s"',
+    (R2_BUCKET) => {
+      expect(() => validateEnv({ NODE_ENV: 'development', ...r2, R2_BUCKET })).toThrow(
+        /R2_BUCKET: Expected an R2 bucket name/,
+      );
+    },
+  );
+
+  // zod runs the all-or-none rule only once every field has a valid shape, so
+  // each case below fails a different way.
+  it.each([
+    ['half a configuration', { R2_BUCKET: 'focaldrop-dev' }, /R2_ACCOUNT_ID/],
+    ['a malformed value', { R2_BUCKET: 'Bad_Bucket' }, /R2_BUCKET/],
+  ])('never echoes a value when it finds %s', (_case, values, field) => {
+    const R2_SECRET_ACCESS_KEY = 'a-secret-that-must-not-leak';
+    let message = '';
+    try {
+      validateEnv({ NODE_ENV: 'development', R2_SECRET_ACCESS_KEY, ...values });
+    } catch (error) {
+      message = (error as Error).message;
+    }
+
+    expect(message).toMatch(field);
+    expect(message).not.toContain(R2_SECRET_ACCESS_KEY);
+    expect(message).not.toContain(values.R2_BUCKET);
+  });
+});
+
 describe('validateServerEnv', () => {
+  const SUPABASE_JWKS_URL = 'https://abc.supabase.co/auth/v1/.well-known/jwks.json';
+
   it.each(['staging', 'production'])('requires the JWKS URL when APP_ENV is %s', (APP_ENV) => {
-    expect(() => validateServerEnv({ NODE_ENV: 'production', APP_ENV })).toThrow(
+    expect(() => validateServerEnv({ NODE_ENV: 'production', APP_ENV, ...r2 })).toThrow(
       /Invalid environment configuration: SUPABASE_JWKS_URL/,
     );
   });
 
-  it('accepts a deployed environment with a JWKS URL', () => {
-    const SUPABASE_JWKS_URL = 'https://abc.supabase.co/auth/v1/.well-known/jwks.json';
-
-    expect(
-      validateServerEnv({ NODE_ENV: 'production', APP_ENV: 'staging', SUPABASE_JWKS_URL })
-        .SUPABASE_JWKS_URL,
-    ).toBe(SUPABASE_JWKS_URL);
+  it.each(['staging', 'production'])('requires R2 when APP_ENV is %s', (APP_ENV) => {
+    expect(() => validateServerEnv({ NODE_ENV: 'production', APP_ENV, SUPABASE_JWKS_URL })).toThrow(
+      /Invalid environment configuration: R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY: Required/,
+    );
   });
 
-  it.each(['development', 'test'])('does not require it in %s', (NODE_ENV) => {
-    expect(validateServerEnv({ NODE_ENV }).SUPABASE_JWKS_URL).toBeUndefined();
+  it('accepts a deployed environment with a JWKS URL and R2', () => {
+    const env = validateServerEnv({
+      NODE_ENV: 'production',
+      APP_ENV: 'staging',
+      SUPABASE_JWKS_URL,
+      ...r2,
+    });
+
+    expect(env.SUPABASE_JWKS_URL).toBe(SUPABASE_JWKS_URL);
+    expect(env.R2_BUCKET).toBe('focaldrop-staging');
+  });
+
+  it.each(['development', 'test'])('requires neither in %s', (NODE_ENV) => {
+    const env = validateServerEnv({ NODE_ENV });
+
+    expect(env.SUPABASE_JWKS_URL).toBeUndefined();
+    expect(env.R2_BUCKET).toBeUndefined();
   });
 });

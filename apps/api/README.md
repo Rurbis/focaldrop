@@ -386,6 +386,47 @@ files change, so unrelated web or documentation PRs skip it.
 
 In staging it runs from the manual workflow [`provision-staging.yml`](../../.github/workflows/provision-staging.yml) (Actions, _Provision staging agency_, _Run workflow_). The repo and its Actions logs are public, so the agency's slug, name and owner email come from secrets of the `staging` Environment (`DEFAULT_AGENCY_SLUG`, `STAGING_AGENCY_NAME`, `STAGING_OWNER_EMAIL`), next to `SUPABASE_SECRET_KEY` and `MIGRATIONS_DATABASE_URL`. The slug is the same one the API uses as its staging fallback (D7). The domain is `focaldrop-web-staging.focaldrop.workers.dev`.
 
+## Object storage (issue #118)
+
+Files live in Cloudflare R2 and never go through the API: it signs a URL, and
+the browser uploads or downloads with it straight from R2. `StorageModule` is
+the only place with R2 credentials. Other modules inject `OBJECT_STORAGE`
+(`ObjectStorage` in `src/storage/object-storage.ts`):
+
+| Method                                               | What it does                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------- |
+| `presignPut({ key, contentType, expiresInSeconds })` | Signs a `PUT` for one key. `Content-Type` is part of the signature. |
+| `head(key)`                                          | Size and `ETag`, or `null` when the object does not exist           |
+| `delete(key)`                                        | Deletes it; an object that is already gone is not an error          |
+
+A presigned URL works for anyone who has it until it expires (1 s to 7 days),
+so callers ask for the shortest time that works. Keys are built by the server,
+never taken from a request: `assertObjectKey` accepts only ASCII segments with
+no `.` or `..`, up to 512 characters. R2 refuses an upload whose `Content-Type`
+differs from the signed one with `403`. Errors carry the status and the
+operation, never a URL, a key or a credential.
+
+The API reads `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` and
+`R2_SECRET_ACCESS_KEY`, all four or none. Staging and production refuse to start
+without them. Locally the API starts without them, and every storage call fails
+with a message that says what to set. For development, add the `focaldrop-dev`
+bucket and its token from Bitwarden to `apps/api/.env`
+([infra/cloudflare/README.md](../../infra/cloudflare/README.md)).
+
+Tests use `InMemoryObjectStorage`, which applies the same key, type and expiry
+rules and plays the browser with `upload(url, contentType, bytes)`. The signing
+itself is checked against R2 by hand:
+
+```sh
+pnpm storage:smoke
+```
+
+It signs a `PUT` under `smoke/`, checks that R2 refuses it with another
+`Content-Type`, uploads, reads the size back with `HeadObject` and deletes the
+object. It prints the bucket and the result, never a URL or a key. Variables set
+in the terminal win over `apps/api/.env`, so the same command checks staging
+with the staging token.
+
 ## Checks and production build
 
 ```sh
@@ -433,7 +474,10 @@ Artifact Registry, `pnpm db:migrate` against staging with
 `/admin/me` with a fake token, which proves the API can read the JWKS. In Cloud
 Run staging, `NODE_ENV` is `production`, `APP_ENV` is `staging`, `DATABASE_URL`
 comes from Secret Manager and `SUPABASE_JWKS_URL` from the GitHub `staging`
-Environment variable of the same name. The optional fallback slug comes
+Environment variable of the same name. R2 takes the account ID from the
+repository variable `CLOUDFLARE_ACCOUNT_ID`, the bucket from the `R2_BUCKET`
+variable, the key ID from the `R2_ACCESS_KEY_ID` secret and the secret key from
+Secret Manager. The optional fallback slug comes
 from the GitHub `staging` Environment secret after provisioning the agency
 in #71. The one-time setup is in
 [infra/gcp/README.md](../../infra/gcp/README.md#before-the-first-api-deploy-issue-16).
