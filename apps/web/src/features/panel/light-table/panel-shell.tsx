@@ -5,6 +5,7 @@ import { Logo, LogoSymbol } from '@/components/brand/logo';
 import { SignOutButton } from '@/features/auth/components/sign-out-button';
 import { t } from '@/i18n/es-MX';
 
+import { MobileNavSheet } from './mobile-nav-sheet';
 import { PanelNav } from './panel-nav';
 
 /**
@@ -30,17 +31,25 @@ export function LightTableShell({
           <Logo className="hidden h-6.5 w-auto sm:block" />
         </Link>
         <PanelNav />
-        {/* Phone: the agency follows the symbol, as the bar's title. Wider:
-            it sits muted beside «Salir», after the sections. */}
+        {/* Phone: the agency follows the symbol and the sheet trigger sits on the right.
+            Wider: the agency sits muted beside «Salir», after the sections. */}
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:ml-auto sm:flex-none">
           {agency}
-          <SignOutButton />
+          <div className="hidden sm:block">
+            <SignOutButton />
+          </div>
+          <div className="sm:hidden">
+            <MobileNavSheet
+              agency={agency}
+              signOut={<SignOutButton variant="secondary" size="md" className="w-full" />}
+            />
+          </div>
         </div>
       </header>
       <main
         id="panel-main"
         tabIndex={-1}
-        className="light-table mx-2.5 outline-none flex-1 rounded-t-ui px-5 pt-8 pb-12 sm:mx-auto sm:w-full sm:max-w-[62.5rem] sm:px-18 sm:pt-13"
+        className="light-table mx-2.5 flex-1 rounded-t-ui px-5 pt-8 pb-12 outline-none sm:mx-auto sm:w-full sm:max-w-[62.5rem] sm:px-18 sm:pt-13"
       >
         {children}
       </main>

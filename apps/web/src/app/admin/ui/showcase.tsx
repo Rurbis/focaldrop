@@ -10,6 +10,8 @@ import { Message } from '@/components/ui/message';
 import { StatusBadge, type StatusTone } from '@/components/ui/status-badge';
 import { Cell, Column, Row, Table, TableBody, TableHeader } from '@/components/ui/table';
 import { TextField } from '@/components/ui/text-field';
+import { MobileNavSheet } from '@/features/panel/light-table/mobile-nav-sheet';
+import { t } from '@/i18n/es-MX';
 
 // Sample data on purpose at the extremes (break-ui): long names without spaces,
 // zero and five-digit counts, accents, non-Latin text and emoji.
@@ -195,6 +197,15 @@ function ThemeSections({ theme }: { theme: 'light' | 'dark' }) {
           >
             Pasa a la papelera por 7 días; después se borra con todas sus fotos.
           </ConfirmDialog>
+          <MobileNavSheet
+            pathnameOverride="/admin"
+            agency={<span className="truncate text-ui font-semibold text-ink">Estudio Alba</span>}
+            signOut={
+              <Button variant="secondary" className="w-full">
+                {t.admin.signOut}
+              </Button>
+            }
+          />
         </div>
       </Section>
 
