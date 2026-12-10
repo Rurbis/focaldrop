@@ -12,7 +12,7 @@ import { AUTH_OPTIONS, readAuthOptions } from '../src/auth/auth.options.js';
 import { AuthRepository } from '../src/auth/auth.repository.js';
 import { configureApp } from '../src/bootstrap.js';
 import { SENTRY_DATA_COLLECTION } from '../src/constants/sentry.constants.js';
-import { DatabaseService } from '../src/db/database.module.js';
+import { DatabaseService } from '../src/db/database.service.js';
 import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';
 import { TenancyRepository } from '../src/tenancy/tenancy.repository.js';
 import { createSigningKey, signToken, startJwksServer, type SigningKey } from './helpers/jwks.js';

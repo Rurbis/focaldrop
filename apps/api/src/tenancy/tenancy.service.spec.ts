@@ -1,7 +1,7 @@
 import type { PublicTenant } from '@focaldrop/shared';
 
-import { TenancyService } from './tenancy.service.js';
 import type { TenancyOptions } from './tenancy.options.js';
+import { TenancyService } from './tenancy.service.js';
 
 const demo = {
   id: '0199e0a4-7c2b-7d3e-8f41-2a6b9c0d1e2f',

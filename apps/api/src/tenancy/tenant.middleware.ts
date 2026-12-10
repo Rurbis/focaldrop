@@ -1,8 +1,8 @@
 import { Inject, Injectable, type NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
 
-import { TenantContext } from './tenant.context.js';
 import { TenancyService } from './tenancy.service.js';
+import { TenantContext } from './tenant.context.js';
 
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {

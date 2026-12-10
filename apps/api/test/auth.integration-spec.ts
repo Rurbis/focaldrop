@@ -10,7 +10,7 @@ import { AppModule } from '../src/app.module.js';
 import { AUTH_OPTIONS, readAuthOptions } from '../src/auth/auth.options.js';
 import { configureApp } from '../src/bootstrap.js';
 import { createDatabase } from '../src/db/database.js';
-import { DatabaseService } from '../src/db/database.module.js';
+import { DatabaseService } from '../src/db/database.service.js';
 import { migrateDatabase } from '../src/db/migrate.js';
 import { agencies, agencyDomains, agencyMembers, profiles } from '../src/db/schema/index.js';
 import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';

@@ -14,18 +14,20 @@ import {
 } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 
-import { AuthGuard, CurrentUserId } from '../../src/auth/auth.guard.js';
 import { AuthModule } from '../../src/auth/auth.module.js';
-import type { Member } from '../../src/auth/auth.repository.js';
-import { CurrentMember } from '../../src/auth/current-member.decorator.js';
-import { Roles } from '../../src/auth/roles.decorator.js';
-import { RolesGuard } from '../../src/auth/roles.guard.js';
-import { TenantGuard } from '../../src/auth/tenant.guard.js';
-import { DatabaseModule, DatabaseService } from '../../src/db/database.module.js';
+import { CurrentMember } from '../../src/auth/decorators/current-member.decorator.js';
+import { CurrentUserId } from '../../src/auth/decorators/current-user-id.decorator.js';
+import { Roles } from '../../src/auth/decorators/roles.decorator.js';
+import { AuthGuard } from '../../src/auth/guards/auth.guard.js';
+import { RolesGuard } from '../../src/auth/guards/roles.guard.js';
+import { TenantGuard } from '../../src/auth/guards/tenant.guard.js';
+import type { Member } from '../../src/auth/interfaces/member.interface.js';
+import { DatabaseModule } from '../../src/db/database.module.js';
+import { DatabaseService } from '../../src/db/database.service.js';
 import { agencyDomains } from '../../src/db/schema/index.js';
+import { TenancyModule } from '../../src/tenancy/tenancy.module.js';
 import { TenantContext } from '../../src/tenancy/tenant.context.js';
 import { TenantRepository } from '../../src/tenancy/tenant.repository.js';
-import { TenancyModule } from '../../src/tenancy/tenancy.module.js';
 
 // Test-only routes exercise the real guards and repository against an existing
 // tenant-owned table. They are never imported by AppModule or shipped in dist.

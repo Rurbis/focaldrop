@@ -21,10 +21,10 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { AuthGuard } from '../auth/auth.guard.js';
-import { Roles } from '../auth/roles.decorator.js';
-import { RolesGuard } from '../auth/roles.guard.js';
-import { TenantGuard } from '../auth/tenant.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { TenantGuard } from '../auth/guards/tenant.guard.js';
 import { ClientsService } from './clients.service.js';
 
 @Controller('admin/clients')

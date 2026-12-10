@@ -2,7 +2,7 @@ import { AdminMeSchema, type AdminMe } from '@focaldrop/shared';
 import { Inject, Injectable } from '@nestjs/common';
 
 import { TenantContext } from '../tenancy/tenant.context.js';
-import type { Member } from './auth.repository.js';
+import type { Member } from './interfaces/member.interface.js';
 
 @Injectable()
 export class AuthService {

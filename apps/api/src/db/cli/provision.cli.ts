@@ -1,8 +1,8 @@
-import { createDatabase } from './database.js';
-import { provisionAuthAdmin } from './provision-auth.js';
-import { provisionConfig } from './provision-config.js';
-import { safeErrorMessage } from './safe-error.js';
-import { provisionAgency } from './seed.js';
+import { provisionConfig } from '../provision-config.js';
+import { createDatabase } from '../database.js';
+import { provisionAuthAdmin } from '../provision-auth.js';
+import { safeErrorMessage } from '../safe-error.js';
+import { provisionAgency } from '../seed.js';
 
 // Staging and production only; the local demo is `pnpm db:seed`. Reads no .env
 // file, so a local configuration can never reach a remote database by accident.

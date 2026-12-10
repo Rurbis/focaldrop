@@ -19,7 +19,7 @@ const TOKEN_ERRORS = [
   errors.JWTClaimValidationFailed,
   errors.JWTExpired,
   errors.JWTInvalid,
-];
+] as const;
 
 @Injectable()
 export class AccessTokenVerifier {

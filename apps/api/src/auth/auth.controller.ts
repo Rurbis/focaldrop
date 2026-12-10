@@ -1,14 +1,14 @@
 import type { AdminMe } from '@focaldrop/shared';
 import { Controller, Get, Inject, UseGuards } from '@nestjs/common';
 
-import { AuthGuard } from './auth.guard.js';
-import type { Member } from './auth.repository.js';
 import { AuthService } from './auth.service.js';
-import { CurrentMember } from './current-member.decorator.js';
-import { Roles } from './roles.decorator.js';
-import { RolesGuard } from './roles.guard.js';
-import { TenantAccess } from './tenant-access.decorator.js';
-import { TenantGuard } from './tenant.guard.js';
+import { CurrentMember } from './decorators/current-member.decorator.js';
+import { Roles } from './decorators/roles.decorator.js';
+import { TenantAccess } from './decorators/tenant-access.decorator.js';
+import { AuthGuard } from './guards/auth.guard.js';
+import { RolesGuard } from './guards/roles.guard.js';
+import { TenantGuard } from './guards/tenant.guard.js';
+import type { Member } from './interfaces/member.interface.js';
 
 @Controller('admin')
 @UseGuards(AuthGuard, TenantGuard, RolesGuard)

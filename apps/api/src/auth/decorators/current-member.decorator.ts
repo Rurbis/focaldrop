@@ -4,12 +4,8 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 
-import type { AuthenticatedRequest } from './auth.guard.js';
-import type { Member } from './auth.repository.js';
-
-export interface TenantRequest extends AuthenticatedRequest {
-  member?: Member;
-}
+import type { Member } from '../interfaces/member.interface.js';
+import type { TenantRequest } from '../interfaces/tenant-request.interface.js';
 
 /** Fails closed if a controller forgets TenantGuard or runs the guards out of order. */
 export function requestMember(context: ExecutionContext): Member {

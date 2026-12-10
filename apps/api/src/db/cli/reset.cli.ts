@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { loadLocalSeedConfig } from './local-config.js';
-import { migrateDatabase } from './migrate.js';
-import { seedLocalDatabase } from './seed-local.js';
+import { loadLocalSeedConfig } from '../local-config.js';
+import { migrateDatabase } from '../migrate.js';
+import { seedLocalDatabase } from '../seed-local.js';
 
 try {
   // Validate before the destructive CLI operation; never use linked/cloud reset.
@@ -14,7 +14,7 @@ try {
     process.execPath,
     [pnpm, 'exec', 'supabase', 'db', 'reset', '--local', '--workdir', 'infra'],
     {
-      cwd: fileURLToPath(new URL('../../../../', import.meta.url)),
+      cwd: fileURLToPath(new URL('../../../../../', import.meta.url)),
       stdio: 'inherit',
     },
   );

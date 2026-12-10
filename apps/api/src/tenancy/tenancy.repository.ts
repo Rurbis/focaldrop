@@ -2,7 +2,7 @@ import type { PublicTenant } from '@focaldrop/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 
-import { DatabaseService } from '../db/database.module.js';
+import { DatabaseService } from '../db/database.service.js';
 import { agencies, agencyDomains } from '../db/schema/index.js';
 
 const publicColumns = {

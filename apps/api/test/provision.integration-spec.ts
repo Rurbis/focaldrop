@@ -32,7 +32,7 @@ describeWithDatabase('provisioning CLI output', () => {
       AGENCY_NAME: '  Synthetic Secret Agency  ',
       OWNER_EMAIL: 'Synthetic-Owner@Example.INVALID',
     };
-    const result = spawnSync(process.execPath, [tsx, 'src/db/provision.cli.ts'], {
+    const result = spawnSync(process.execPath, [tsx, 'src/db/cli/provision.cli.ts'], {
       cwd: fileURLToPath(new URL('..', import.meta.url)),
       encoding: 'utf8',
       env: {

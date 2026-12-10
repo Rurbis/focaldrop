@@ -1,8 +1,8 @@
 import { InternalServerErrorException } from '@nestjs/common';
 import { eq, type SQL } from 'drizzle-orm';
 
+import type { DatabaseService } from '../db/database.service.js';
 import { createDatabase } from '../db/database.js';
-import type { DatabaseService } from '../db/database.module.js';
 import { agencyDomains } from '../db/schema/index.js';
 import { TenantRepository } from './tenant.repository.js';
 

@@ -6,7 +6,7 @@ import type { App } from 'supertest/types.js';
 
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/bootstrap.js';
-import { DatabaseService } from '../src/db/database.module.js';
+import { DatabaseService } from '../src/db/database.service.js';
 
 describe('HTTP settings (e2e)', () => {
   let app: INestApplication<App>;

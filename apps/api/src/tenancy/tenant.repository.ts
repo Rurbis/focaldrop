@@ -1,7 +1,7 @@
 import { and, eq, type InferInsertModel, type SQL } from 'drizzle-orm';
 import type { AnyPgColumn, PgTable, PgUpdateSetSource, SelectedFields } from 'drizzle-orm/pg-core';
 
-import type { DatabaseService } from '../db/database.module.js';
+import type { DatabaseService } from '../db/database.service.js';
 import type { TenantContext } from './tenant.context.js';
 
 type AgencyTable = PgTable & { agencyId: AnyPgColumn<{ data: string }> };

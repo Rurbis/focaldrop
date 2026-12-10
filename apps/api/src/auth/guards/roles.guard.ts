@@ -2,8 +2,8 @@ import type { AgencyMemberRole } from '@focaldrop/shared';
 import { Inject, Injectable, type CanActivate, type ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { requestMember } from './current-member.decorator.js';
-import { AGENCY_ROLES } from './roles.decorator.js';
+import { requestMember } from '../decorators/current-member.decorator.js';
+import { AGENCY_ROLES } from '../decorators/roles.decorator.js';
 
 @Injectable()
 export class RolesGuard implements CanActivate {

@@ -7,7 +7,7 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/bootstrap.js';
 import { createDatabase } from '../src/db/database.js';
-import { DatabaseService } from '../src/db/database.module.js';
+import { DatabaseService } from '../src/db/database.service.js';
 import { migrateDatabase } from '../src/db/migrate.js';
 import { agencies, agencyDomains } from '../src/db/schema/index.js';
 import { readTenancyOptions, TENANCY_OPTIONS } from '../src/tenancy/tenancy.options.js';

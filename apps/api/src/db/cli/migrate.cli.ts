@@ -1,6 +1,6 @@
-import { loadApiEnvFile } from '../config/load-env.js';
-import { migrationsDatabaseUrl } from './config.js';
-import { migrateDatabase } from './migrate.js';
+import { loadApiEnvFile } from '../../config/load-env.js';
+import { migrationsDatabaseUrl } from '../config.js';
+import { migrateDatabase } from '../migrate.js';
 
 try {
   loadApiEnvFile();

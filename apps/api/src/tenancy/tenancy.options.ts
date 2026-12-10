@@ -1,4 +1,5 @@
-import { validateEnv, type Env } from '../config/env.js';
+import type { Env } from '../config/env.js';
+import { validateEnv } from '../config/env.js';
 
 export const TENANCY_OPTIONS = Symbol('TENANCY_OPTIONS');
 

@@ -9,9 +9,9 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { AuthRepository } from './auth.repository.js';
-import type { TenantRequest } from './current-member.decorator.js';
-import { TenantAccess } from './tenant-access.decorator.js';
+import { AuthRepository } from '../auth.repository.js';
+import { TenantAccess } from '../decorators/tenant-access.decorator.js';
+import type { TenantRequest } from '../interfaces/tenant-request.interface.js';
 
 @Injectable()
 export class TenantGuard implements CanActivate {

@@ -1,17 +1,11 @@
-import type { AgencyMemberRole } from '@focaldrop/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { eq } from 'drizzle-orm';
 
-import { DatabaseService } from '../db/database.module.js';
+import { DatabaseService } from '../db/database.service.js';
 import { agencyMembers, profiles } from '../db/schema/index.js';
 import { TenantContext } from '../tenancy/tenant.context.js';
 import { TenantRepository } from '../tenancy/tenant.repository.js';
-
-export interface Member {
-  id: string;
-  fullName: string;
-  role: AgencyMemberRole;
-}
+import type { Member } from './interfaces/member.interface.js';
 
 @Injectable()
 export class AuthRepository extends TenantRepository<typeof agencyMembers> {

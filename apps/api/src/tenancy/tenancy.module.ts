@@ -2,12 +2,12 @@ import { Module, RequestMethod, type MiddlewareConsumer, type NestModule } from 
 import { ClsModule } from 'nestjs-cls';
 
 import { DatabaseModule } from '../db/database.module.js';
-import { TenantContext } from './tenant.context.js';
-import { TenantMiddleware } from './tenant.middleware.js';
 import { TenancyController } from './tenancy.controller.js';
 import { readTenancyOptions, TENANCY_OPTIONS } from './tenancy.options.js';
 import { TenancyRepository } from './tenancy.repository.js';
 import { TenancyService } from './tenancy.service.js';
+import { TenantContext } from './tenant.context.js';
+import { TenantMiddleware } from './tenant.middleware.js';
 
 @Module({
   imports: [DatabaseModule, ClsModule.forRoot()],

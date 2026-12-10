@@ -4,12 +4,13 @@ import { SetMetadata, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ExecutionContextHost } from '@nestjs/core/helpers/execution-context-host.js';
 
+import { requestMember } from '../decorators/current-member.decorator.js';
+import { AGENCY_ROLES, Roles } from '../decorators/roles.decorator.js';
+import { TenantAccess } from '../decorators/tenant-access.decorator.js';
+import type { Member } from '../interfaces/member.interface.js';
+import type { TenantRequest } from '../interfaces/tenant-request.interface.js';
 import { AuthGuard } from './auth.guard.js';
-import type { Member } from './auth.repository.js';
-import { requestMember, type TenantRequest } from './current-member.decorator.js';
-import { AGENCY_ROLES, Roles } from './roles.decorator.js';
 import { RolesGuard } from './roles.guard.js';
-import { TenantAccess } from './tenant-access.decorator.js';
 import { TenantGuard } from './tenant.guard.js';
 
 const owner = { id: 'verified-user', fullName: 'Owner', role: 'owner' } satisfies Member;

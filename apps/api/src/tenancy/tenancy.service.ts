@@ -1,18 +1,16 @@
 import { PublicTenantSchema, type PublicTenant } from '@focaldrop/shared';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 
-import { normalizeTenantHost } from './tenant-host.js';
+import {
+  CACHE_TTL_MS,
+  MAX_CACHE_ENTRIES,
+  MISSING_HOST_CACHE_KEY,
+  type CacheEntry,
+  type TenantLookup,
+} from './tenancy.cache.js';
 import { TENANCY_OPTIONS, type TenancyOptions } from './tenancy.options.js';
 import { TenancyRepository } from './tenancy.repository.js';
-
-type TenantLookup = Pick<TenancyRepository, 'findByHostname' | 'findBySlug'>;
-interface CacheEntry {
-  tenant: PublicTenant;
-  expiresAt: number;
-}
-
-const CACHE_TTL_MS = 5 * 60 * 1000;
-const MAX_CACHE_ENTRIES = 1000;
+import { normalizeTenantHost } from './tenant-host.js';
 
 @Injectable()
 export class TenancyService {
@@ -25,7 +23,7 @@ export class TenancyService {
 
   async resolve(header: string | string[] | undefined): Promise<PublicTenant> {
     const hostname = normalizeTenantHost(header);
-    const cacheKey = hostname ?? '__missing_host__';
+    const cacheKey = hostname ?? MISSING_HOST_CACHE_KEY;
     const cached = this.cache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) return cached.tenant;
     this.cache.delete(cacheKey);
