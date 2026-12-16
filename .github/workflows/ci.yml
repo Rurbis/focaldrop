@@ -88,8 +88,12 @@ jobs:
     services:
       # Plain Postgres with the same major version as the Supabase projects (17).
       # Integration tests apply the migrations to it from scratch (issue #11).
+      # The official image, pulled from Amazon ECR Public's mirror of Docker
+      # Hub's library, which needs no login. On 2026-12-16 the runners kept
+      # failing to pull it from Docker Hub ("authentication required", then
+      # 429), and this required check could not even start.
       postgres:
-        image: postgres:17
+        image: public.ecr.aws/docker/library/postgres:17
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
