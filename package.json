@@ -22,6 +22,7 @@
     "db:seed": "pnpm --filter @focaldrop/shared build && pnpm --filter @focaldrop/api db:seed",
     "db:provision": "pnpm --filter @focaldrop/shared build && pnpm --filter @focaldrop/api db:provision",
     "db:reset": "pnpm --filter @focaldrop/shared build && pnpm --filter @focaldrop/api db:reset",
+    "storage:smoke": "pnpm --filter @focaldrop/shared build && pnpm --filter @focaldrop/api storage:smoke",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:release-age": "node scripts/check-release-age.mjs",

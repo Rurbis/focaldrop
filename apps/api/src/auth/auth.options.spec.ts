@@ -21,6 +21,11 @@ describe('readAuthOptions', () => {
         APP_ENV: 'staging',
         SUPABASE_JWKS_URL: stagingJwksUrl,
         SUPABASE_JWT_AUDIENCE: 'custom-audience',
+        // A deployed API also needs R2 (#118); fake values with the right shape.
+        R2_ACCOUNT_ID: '0123456789abcdef0123456789abcdef',
+        R2_BUCKET: 'focaldrop-staging',
+        R2_ACCESS_KEY_ID: 'test-access-key-id',
+        R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
       }),
     ).toEqual({
       jwksUrl: stagingJwksUrl,

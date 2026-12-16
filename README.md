@@ -78,6 +78,7 @@ packages/
   shared/         Zod schemas, types and constants shared by every app
 infra/
   gcp/            Google Cloud bootstrap script and billing guard
+  cloudflare/     R2 buckets, tokens and CORS policies
 docs/             Decision log and design documents (Spanish)
 .github/          CI workflow, issue and PR templates, Dependabot
 ```

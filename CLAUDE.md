@@ -30,7 +30,7 @@ Plataforma multi-tenant para agencias de fotografía: sitio público por agencia
 - `apps/api`: NestJS en Cloud Run. Reglas de negocio, datos (Drizzle), firmas de R2, avisos y cron.
 - `packages/shared`: esquemas Zod y tipos que comparten la web y la API.
 - `apps/zip-worker` (hito 1): Cloudflare Worker que arma el ZIP desde R2.
-- `infra/`: Supabase local (`infra/supabase`) y el arranque de Google Cloud (`infra/gcp`).
+- `infra/`: Supabase local (`infra/supabase`), el arranque de Google Cloud (`infra/gcp`) y los buckets de R2 con su CORS (`infra/cloudflare`).
 - `scripts/`: revisiones de todo el repo que no son de ningún paquete, con pruebas de `node:test` (la edad de las dependencias, D131).
 
 ## Convenciones
@@ -65,6 +65,7 @@ Requisitos: Node **24.22.1** (`.nvmrc`; `pnpm install` rechaza versiones anterio
 | `pnpm db:migrate` · `pnpm db:seed`              | Aplica migraciones y crea la agencia de demo local                              |
 | `pnpm db:reset`                                 | Borra Supabase local, migra y siembra de nuevo                                  |
 | `pnpm db:provision`                             | Alta de una agencia en staging o producción; no es el seed local (ver abajo)    |
+| `pnpm storage:smoke`                            | Prueba un bucket de R2: PUT firmado, tipo ajeno rechazado, HEAD y borrado       |
 | `pnpm --filter @focaldrop/api test:integration` | Pruebas con Postgres real; necesitan `TEST_DATABASE_URL` (en CI siempre corren) |
 
 - La CI requerida es `quality` (formato, edad de las dependencias, lint, tipos y `scripts/`) y `test` (pruebas y build); antes de abrir un PR, corre lo mismo en local.

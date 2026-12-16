@@ -10,15 +10,16 @@ The project lives in the organization Google created with the billing account. N
 
 ## What `bootstrap.sh` sets up
 
-| Piece                                                                  | Why                                                                                                                                                                                                                                                                 |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Artifact Registry `focaldrop` (Docker, `us-east4`)                     | Stores the API images that Cloud Run runs. A cleanup policy keeps the 5 most recent and every `v*` release, and deletes the rest after 30 days, to stay inside the 0.5 GB free tier.                                                                                |
-| `focaldrop-api-runtime` service account                                | Identity of the API in Cloud Run, with no roles yet.                                                                                                                                                                                                                |
-| `github-deployer` service account                                      | What GitHub Actions impersonates to deploy. It can deploy Cloud Run services (`run.developer`), push to this repository only and act as the runtime account only.                                                                                                   |
-| Workload Identity Federation: pool `github`, provider `github-actions` | GitHub signs a short-lived token saying which repository a workflow belongs to; Google verifies it and grants temporary access. There is no long-lived key to leak (D105).                                                                                          |
-| Billing guard: topic `billing-alerts` and function `billing-guard`     | Turns the budget into a hard cap. When a budget notification reports a cost above the budget, the function unlinks the billing account, which stops every service in the project. Its account can only manage billing on this project and read the billing account. |
-| `function-builder` service account                                     | Identity Cloud Build uses to build the billing guard (`cloudbuild.builds.builder`).                                                                                                                                                                                 |
-| Secret Manager secret `api-database-url-staging`                       | The API's `DATABASE_URL` in staging. Only the runtime account can read it; the deploy references it by name. The script creates it empty: the value is added by hand (below).                                                                                       |
+| Piece                                                                       | Why                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Artifact Registry `focaldrop` (Docker, `us-east4`)                          | Stores the API images that Cloud Run runs. A cleanup policy keeps the 5 most recent and every `v*` release, and deletes the rest after 30 days, to stay inside the 0.5 GB free tier.                                                                                                                                             |
+| `focaldrop-api-runtime` service account                                     | Identity of the API in Cloud Run, with no roles yet.                                                                                                                                                                                                                                                                             |
+| `github-deployer` service account                                           | What GitHub Actions impersonates to deploy. It can deploy Cloud Run services (`run.developer`), push to this repository only and act as the runtime account only.                                                                                                                                                                |
+| Workload Identity Federation: pool `github`, provider `github-actions`      | GitHub signs a short-lived token saying which repository a workflow belongs to; Google verifies it and grants temporary access. There is no long-lived key to leak (D105).                                                                                                                                                       |
+| Billing guard: topic `billing-alerts` and function `billing-guard`          | Turns the budget into a hard cap. When a budget notification reports a cost above the budget, the function unlinks the billing account, which stops every service in the project. Its account can only manage billing on this project and read the billing account.                                                              |
+| `function-builder` service account                                          | Identity Cloud Build uses to build the billing guard (`cloudbuild.builds.builder`).                                                                                                                                                                                                                                              |
+| Secret Manager secret `api-database-url-staging`                            | The API's `DATABASE_URL` in staging. Only the runtime account can read it; the deploy references it by name. The script creates it empty: the value is added by hand (below).                                                                                                                                                    |
+| Secret Manager secrets `api-r2-secret-access-key-staging` and `-production` | The secret half of each environment's R2 token (#118, [infra/cloudflare](../cloudflare/README.md)). Only the runtime account reads the staging one. The production one has no reader until the production service account exists (#126), so staging can never write to the production bucket. Created empty, like the one above. |
 
 **Access is granted by immutable IDs.** Repository `1414983088` of owner `263442215` instead of `Rurbis/focaldrop`: names can be renamed (this repository was `darkroom`) or reused after a deletion, IDs cannot.
 
@@ -65,11 +66,11 @@ gcloud billing projects describe "$PROJECT_ID" --format='value(billingEnabled)'
 ## Not here
 
 - **Billing and budget** are set in the console. After the script runs, connect the budget to the `billing-alerts` topic (_Manage notifications_).
-- **The value of `DATABASE_URL`** and **the public Cloud Run service**: one-time steps by hand, below.
+- **The values of `DATABASE_URL` and the R2 secret keys** and **the public Cloud Run service**: one-time steps by hand, below.
 
 ## Before the first API deploy (issue #16)
 
-The deploy workflow ([`deploy-api.yml`](../../.github/workflows/deploy-api.yml)) needs three things that only a person with the platform account can do, once per environment. Run them in Cloud Shell after `bootstrap.sh`.
+The deploy workflow ([`deploy-api.yml`](../../.github/workflows/deploy-api.yml)) needs four things that only a person with the platform account can do, once per environment. Run them in Cloud Shell after `bootstrap.sh`.
 
 **1. The runtime role in Supabase.** Migration `0001` creates `app_api` without a password, and passwords never go through Git. Create it first; the migration accepts an existing role as long as it has no administrative privileges. Generate its password in Bitwarden (32 letters and digits, so it needs no escaping in the URL). Connect with `psql` from Cloud Shell as `postgres`, through the session pooler (host in Supabase, _Connect_ > _Session pooler_); it asks for the database password:
 
@@ -112,3 +113,12 @@ gcloud run deploy focaldrop-api-staging \
   --max-instances=2 \
   --no-invoker-iam-check
 ```
+
+**4. R2 (#118).** Create the buckets and tokens first ([infra/cloudflare/README.md](../cloudflare/README.md)). The secret key of each token goes to its secret the same way as the URL above; the deploy fails until the staging one has a value:
+
+```bash
+read -rs R2_SECRET   # paste the staging Secret Access Key and press Enter
+printf '%s' "$R2_SECRET" | gcloud secrets versions add api-r2-secret-access-key-staging --data-file=- && unset R2_SECRET
+```
+
+Then, in GitHub (_Settings_ > _Environments_ > `staging`), add the variable `R2_BUCKET` = `focaldrop-staging` and the secret `R2_ACCESS_KEY_ID` with the token's key ID. The account ID is already the repository variable `CLOUDFLARE_ACCOUNT_ID`. Production gets the same with its own token, bucket and secret, and its reader in #126.
