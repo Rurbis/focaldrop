@@ -14,18 +14,17 @@ PR: #156 · Autor: Rubén
   - **Arreglo:**
     - **Lockfile:** `cross-spawn` 7.1.1, que ESLint acepta con `^7.0.6`.
     - **Override:** `minimatch` 11.0.10, que amplía el que ya había. La CLI de Nest fija la 11.0.5; ESLint, typescript-eslint y `glob` ya aceptan la 11.0.10 y pnpm la reutiliza.
-    - **Regla de los 14 días:** `cross-spawn` 7.1.1 y `minimatch` 11.0.10 todavía no los cumplen y entran exentos con su versión exacta (D150).
-    - **Revisión de las versiones exentas:**
+    - **Regla de los 14 días:** al abrir el PR, `cross-spawn` 7.1.1 y `minimatch` 11.0.10 todavía no los cumplían y entraron exentos con su versión exacta (D150). Los cumplieron el 2026-12-12 y el 2026-12-14, antes de mezclar. Por eso, como notó Fabian en la revisión, sus exenciones se quitan en este mismo PR y `minimumReleaseAgeExclude` queda vacío.
+    - **Revisión antes de exentarlas:**
       - `cross-spawn` 7.1.1 no trae provenance, igual que sus versiones anteriores. Revisé su diff: solo cambia cómo arma el comando para `cmd.exe` y la publica el mismo mantenedor. No agrega dependencias. Su único script nuevo es un `prepare` de husky para su propio repo, que pnpm no corre al instalar desde el registry.
       - `minimatch` 11.0.10 sí trae provenance. Su diff solo cambia la copia de las opciones y comentarios de cobertura.
   - **Limpieza:** se borran las exenciones de `terser@5.51.3`, que cumplió 14 días el 2026-12-04, y de `cross-spawn@7.1.0`, que ya no está en el lockfile.
-  - **Verificación:** `pnpm audit` sin avisos, y la revisión de edad pasa con las dos exenciones.
+  - **Verificación:** `pnpm audit` ya no reporta estos dos avisos, y la revisión de edad pasa sin exenciones.
 
 ## Tiempo
 
-- Revisión de las alertas y arreglo (R): sin estimado; real ≈ 0.5 h asistida.
+- Revisión de las alertas y arreglo (R): sin estimado; real ≈ 0.5 h asistida, más ≈ 15 min para quitar las exenciones después de la revisión.
 
 ## Pendientes
 
-- **Exenciones de edad:** borrar `cross-spawn@7.1.1` de `minimumReleaseAgeExclude` desde el 2026-12-12, y `minimatch@11.0.10` desde el 2026-12-14. La CI lo pide en esas fechas.
 - **Override de `minimatch`:** el pendiente del #117 sigue, pero ahora se quita cuando los paquetes acepten la 11.0.10, no la 11.0.8.

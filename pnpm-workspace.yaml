@@ -20,9 +20,7 @@ minimumReleaseAge: 20160
 # that date the check asks to delete the entry:
 #   - next@16.4.6 # GHSA-xxxx-xxxx-xxxx · 14 days on 2026-12-01
 # https://pnpm.io/10.x/settings#minimumreleaseageexclude
-minimumReleaseAgeExclude:
-  - cross-spawn@7.1.1 # GHSA-w3gc-668g-rf8f · 14 days on 2026-12-12
-  - minimatch@11.0.10 # GHSA-3924-r96c-gp9w · 14 days on 2026-12-14
+minimumReleaseAgeExclude: []
 
 # sharp (Next's optional native image optimizer) cannot run in a Worker, and
 # OpenNext's bundler follows pnpm's links straight to it (S-4, D129). Images
