@@ -6,6 +6,8 @@ import type { TenantContext } from './tenant.context.js';
 
 type AgencyTable = PgTable & { agencyId: AnyPgColumn<{ data: string }> };
 
+export type TenantTransaction = Parameters<Parameters<DatabaseService['db']['transaction']>[0]>[0];
+
 /**
  * Private repositories get their agency only from the request context (D59).
  * The returned builders already have their WHERE clause; callers can add joins,
@@ -48,6 +50,13 @@ export abstract class TenantRepository<TTable extends AgencyTable> {
   protected deleteForTenant(...conditions: SQL[]) {
     const scope = this.scope(conditions);
     return this.database.db.delete(this.table).where(scope);
+  }
+
+  protected transactionForTenant<T>(
+    work: (tx: TenantTransaction, agencyId: string) => Promise<T>,
+  ): Promise<T> {
+    const agencyId = this.context.get().id;
+    return this.database.db.transaction((tx) => work(tx, agencyId));
   }
 
   private scope(conditions: (SQL | undefined)[]): SQL {

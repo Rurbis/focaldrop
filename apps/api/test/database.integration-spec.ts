@@ -2,7 +2,13 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { v7 as uuidv7 } from 'uuid';
 
 import { migrateDatabase } from '../src/db/migrate.js';
-import { agencies, agencyDomains, clients } from '../src/db/schema/index.js';
+import {
+  agencies,
+  agencyDomains,
+  clients,
+  galleries,
+  galleryRecipients,
+} from '../src/db/schema/index.js';
 import { createTestDatabase } from './helpers/database.js';
 
 const describeWithDatabase = describe.skipIf(!process.env.TEST_DATABASE_URL && !process.env.CI);
@@ -32,7 +38,7 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
     return agency;
   }
 
-  it('creates the milestone-0 tables and clients, with RLS and prepared columns', async () => {
+  it('creates the milestone-0 tables, clients, and galleries with RLS and prepared columns', async () => {
     const tables = await fixture.client<{ tablename: string; rowsecurity: boolean }[]>`
       SELECT tablename, rowsecurity FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename
     `;
@@ -41,6 +47,8 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
       { tablename: 'agency_domains', rowsecurity: true },
       { tablename: 'agency_members', rowsecurity: true },
       { tablename: 'clients', rowsecurity: true },
+      { tablename: 'galleries', rowsecurity: true },
+      { tablename: 'gallery_recipients', rowsecurity: true },
       { tablename: 'profiles', rowsecurity: true },
     ]);
     const columns = await fixture.client<{ column_name: string; data_type: string }[]>`
@@ -128,7 +136,7 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
           'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') AS accessible
       FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename
     `;
-      expect(privileges).toHaveLength(5);
+      expect(privileges).toHaveLength(7);
       expect(privileges.every(({ accessible }) => !accessible)).toBe(true);
     },
   );
@@ -175,6 +183,18 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
         await tx`INSERT INTO clients (id, agency_id, full_name, email) VALUES (${clientId}, ${id}, 'Cliente prueba', 'cliente@example.invalid')`;
         expect(await tx`SELECT id FROM clients WHERE id = ${clientId}`).toHaveLength(1);
         await tx`UPDATE clients SET full_name = 'Cliente actualizado' WHERE id = ${clientId}`;
+        const galleryId = uuidv7();
+        await tx`INSERT INTO galleries (id, agency_id, client_id, title) VALUES (${galleryId}, ${id}, ${clientId}, 'Galería prueba')`;
+        expect(await tx`SELECT id FROM galleries WHERE id = ${galleryId}`).toHaveLength(1);
+        await tx`UPDATE galleries SET title = 'Galería actualizada' WHERE id = ${galleryId}`;
+        const recipientId = uuidv7();
+        await tx`INSERT INTO gallery_recipients (id, gallery_id, agency_id, name, email) VALUES (${recipientId}, ${galleryId}, ${id}, 'Invitado', 'invitado@example.invalid')`;
+        expect(await tx`SELECT id FROM gallery_recipients WHERE id = ${recipientId}`).toHaveLength(
+          1,
+        );
+        await tx`UPDATE gallery_recipients SET name = 'Invitado 2' WHERE id = ${recipientId}`;
+        await tx`DELETE FROM gallery_recipients WHERE id = ${recipientId}`;
+        await tx`DELETE FROM galleries WHERE id = ${galleryId}`;
         await tx`DELETE FROM clients WHERE id = ${clientId}`;
         await tx`DELETE FROM agencies WHERE id = ${id}`;
         throw rollback;
@@ -183,7 +203,7 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
     expect(await memberships()).toEqual(before);
     const policies =
       await fixture.client`SELECT tablename FROM pg_policies WHERE schemaname = 'public' AND roles = ARRAY['app_api']::name[]`;
-    expect(policies).toHaveLength(5);
+    expect(policies).toHaveLength(7);
   });
 
   it('enforces client constraints, composite unique key, and allows shared emails in one agency', async () => {
@@ -213,8 +233,69 @@ describeWithDatabase('platform migrations on a fresh PostgreSQL database', () =>
     ).rejects.toMatchObject({ code: '23514' });
   });
 
+  it('enforces gallery constraints, composite cross-agency FKs, client RESTRICT, and unique recipient email', async () => {
+    const agencyA = await insertAgency();
+    const agencyB = await insertAgency();
+    const db = drizzle(fixture.client);
+
+    const [clientA] = await db
+      .insert(clients)
+      .values({ agencyId: agencyA.id, fullName: 'Cliente A' })
+      .returning();
+    const [clientB] = await db
+      .insert(clients)
+      .values({ agencyId: agencyB.id, fullName: 'Cliente B' })
+      .returning();
+    if (!clientA || !clientB) throw new Error('Expected inserted clients.');
+
+    const [galleryA] = await db
+      .insert(galleries)
+      .values({ agencyId: agencyA.id, clientId: clientA.id, title: 'Boda A' })
+      .returning();
+    if (!galleryA) throw new Error('Expected inserted gallery.');
+    expect(galleryA.status).toBe('draft');
+
+    // Cross-agency client link must fail composite FK (23503).
+    await expect(
+      fixture.client`INSERT INTO galleries (id, agency_id, client_id, title) VALUES (${uuidv7()}, ${agencyA.id}, ${clientB.id}, 'Cruzada')`,
+    ).rejects.toMatchObject({ code: '23503' });
+
+    // Deleting client with galleries must fail RESTRICT (23503).
+    await expect(
+      fixture.client`DELETE FROM clients WHERE id = ${clientA.id}`,
+    ).rejects.toMatchObject({ code: '23503' });
+
+    // State timestamp and counter CHECKs (23514).
+    await expect(
+      fixture.client`UPDATE galleries SET status = 'active' WHERE id = ${galleryA.id}`,
+    ).rejects.toMatchObject({ code: '23514' });
+    await expect(
+      fixture.client`UPDATE galleries SET status = 'pending_decision' WHERE id = ${galleryA.id}`,
+    ).rejects.toMatchObject({ code: '23514' });
+    await expect(
+      fixture.client`UPDATE galleries SET status = 'pending_deletion' WHERE id = ${galleryA.id}`,
+    ).rejects.toMatchObject({ code: '23514' });
+    await expect(
+      fixture.client`UPDATE galleries SET file_count = 1, downloaded_file_count = 2 WHERE id = ${galleryA.id}`,
+    ).rejects.toMatchObject({ code: '23514' });
+
+    // Recipient unique email per gallery (23505), cross-agency FK (23503), and lowercase CHECK (23514).
+    await db
+      .insert(galleryRecipients)
+      .values({ agencyId: agencyA.id, galleryId: galleryA.id, email: 'ana@example.invalid' });
+    await expect(
+      fixture.client`INSERT INTO gallery_recipients (id, gallery_id, agency_id, email) VALUES (${uuidv7()}, ${galleryA.id}, ${agencyA.id}, 'ana@example.invalid')`,
+    ).rejects.toMatchObject({ code: '23505' });
+    await expect(
+      fixture.client`INSERT INTO gallery_recipients (id, gallery_id, agency_id, email) VALUES (${uuidv7()}, ${galleryA.id}, ${agencyB.id}, 'otro@example.invalid')`,
+    ).rejects.toMatchObject({ code: '23503' });
+    await expect(
+      fixture.client`INSERT INTO gallery_recipients (id, gallery_id, agency_id, email) VALUES (${uuidv7()}, ${galleryA.id}, ${agencyA.id}, 'UPPER@EXAMPLE.INVALID')`,
+    ).rejects.toMatchObject({ code: '23514' });
+  });
+
   it('can rerun the migration command without changing the applied history', async () => {
     await migrateDatabase(fixture.url);
-    expect(await fixture.client`SELECT id FROM drizzle.__drizzle_migrations`).toHaveLength(2);
+    expect(await fixture.client`SELECT id FROM drizzle.__drizzle_migrations`).toHaveLength(3);
   });
 });

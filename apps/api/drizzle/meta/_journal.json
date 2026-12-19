@@ -15,6 +15,13 @@
       "when": 1796406999175,
       "tag": "0002_clients",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797523930246,
+      "tag": "0003_galleries",
+      "breakpoints": true
     }
   ]
 }
