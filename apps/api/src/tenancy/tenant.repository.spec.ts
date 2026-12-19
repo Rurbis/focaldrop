@@ -19,6 +19,9 @@ class DomainRepository extends TenantRepository<typeof agencyDomains> {
   remove() {
     return this.deleteForTenant();
   }
+  transact() {
+    return this.transactionForTenant((_tx, id) => Promise.resolve(id));
+  }
 }
 
 describe('TenantRepository optional select predicates', () => {
@@ -60,7 +63,7 @@ describe('TenantRepository optional select predicates', () => {
 });
 
 describe('TenantRepository without a request context', () => {
-  it.each(['read', 'create', 'change', 'remove'] as const)(
+  it.each(['read', 'create', 'change', 'remove', 'transact'] as const)(
     'rejects %s before touching the database',
     (operation) => {
       const touched = vi.fn();
